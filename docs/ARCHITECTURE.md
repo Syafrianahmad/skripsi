@@ -33,9 +33,8 @@ src/
 csp.ts                      meta CSP dan inline CSS saat build (dipakai vite.config.ts)
 *.test.ts (root)            security.test.ts (pindai sumber), csp.test.ts, dist.test.ts (setelah build)
 docs/                       dokumen proyek; docs/design = salinan desain kanvas
-e2e/                        Playwright (*.e2e.ts, 7 berkas) dan support.ts; konfigurasi di playwright.config.ts
+e2e/                        Playwright (*.e2e.ts, 10 berkas) dan support.ts; konfigurasi di playwright.config.ts
 scripts/check-size.mjs      anggaran ukuran build (npm run size)
-research/                   notebook skripsi (menyusul)
 .github/workflows/          ci.yml (pull request dan develop), deploy.yml (main)
 .nvmrc, .env.example        Node 22; contoh VITE_SITE_ORIGIN (opsional)
 ```

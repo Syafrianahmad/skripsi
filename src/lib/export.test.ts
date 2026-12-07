@@ -20,6 +20,23 @@ describe('csvDownload', () => {
   })
 
   it('is the same body as toCsv after the BOM', () => {
-    expect(csvDownload(rows)).toBe('﻿' + toCsv(rows))
+    expect(csvDownload(rows)).toBe('\uFEFF' + toCsv(rows))
+  })
+})
+
+describe('toCsv formula neutralization', () => {
+  const line = (output: string) => toCsv([{ doc: 1, model: 'murni', rougeL: 0.5, output }]).slice('doc,model,rouge_l,output\r\n'.length)
+
+  it.each(['=1+1', '+1', '-1', '@SUM(A1)', '\t=1'])('prefixes an apostrophe so a spreadsheet does not run %j', (output) => {
+    expect(line(output)).toBe(`1,murni,0.5,'${output}`)
+  })
+
+  it('neutralizes before quoting, so the apostrophe sits inside the quotes', () => {
+    expect(line('=HYPERLINK("x","y")')).toBe('1,murni,0.5,"\'=HYPERLINK(""x"",""y"")"')
+    expect(line('\r=1')).toBe('1,murni,0.5,"\'\r=1"')
+  })
+
+  it('leaves ordinary text and a formula character in the middle alone', () => {
+    expect(line('Ibu = masak')).toBe('1,murni,0.5,Ibu = masak')
   })
 })

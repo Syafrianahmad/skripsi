@@ -1,18 +1,34 @@
 import { describe, expect, it } from 'vitest'
 import {
   BASELINE,
+  DOC_BY_ID,
   DOCS,
   EPOCH_LOSS,
   EPOCH_ROUGE,
   FEATURED_IDS,
   FINDINGS,
+  getDoc,
+  MODEL_IDS,
   NGRAM_NEW,
+  SCENARIO_BY_ID,
   SCENARIOS,
 } from './results.ts'
 
 const MODELS = ['murni', 'gtrans', 'hybrid'] as const
 const scenario = (id: (typeof MODELS)[number]) => SCENARIOS.find((s) => s.id === id)!
 const text = (d: (typeof DOCS)[number], m: (typeof MODELS)[number]) => d.out[m].parts.map((p) => p.t).join('')
+
+describe('lookups', () => {
+  it('finds every document and scenario by id', () => {
+    expect(DOC_BY_ID.size).toBe(DOCS.length)
+    for (const d of DOCS) expect(getDoc(d.id)).toBe(d)
+    for (const id of MODEL_IDS) expect(SCENARIO_BY_ID[id]).toBe(SCENARIOS.find((s) => s.id === id))
+  })
+
+  it('fails loudly for a story that does not exist', () => {
+    expect(() => getDoc(0)).toThrow('0')
+  })
+})
 
 describe('docs', () => {
   it('has 70 test documents with unique ids', () => {

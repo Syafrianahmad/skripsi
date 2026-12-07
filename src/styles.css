@@ -677,7 +677,7 @@ h1[tabindex='-1']:focus-visible {
   gap: var(--space-section);
 }
 
-/* Story notice: an empty region keeps its flex gap out of the layout */
+/* Story notice: the empty live region stays in the DOM but out of flow, so it adds no flex gap */
 .story-notice {
   margin: 0;
   padding: 12px 16px;
@@ -688,9 +688,13 @@ h1[tabindex='-1']:focus-visible {
 }
 
 .story-notice:empty {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
   padding: 0;
   border: 0;
-  margin-block-end: calc(var(--space-section) * -1);
+  pointer-events: none;
 }
 
 .section-title {
@@ -796,9 +800,9 @@ h1[tabindex='-1']:focus-visible {
   font-size: 12px;
 }
 
-.tag-best { background: #dcfce7; color: #166534; }
-.tag-mid { background: #e0e7ff; color: #3730a3; }
-.tag-worst { background: #fee2e2; color: #991b1b; }
+.tag-best { background: light-dark(#dcfce7, rgba(34, 197, 94, 0.22)); color: light-dark(#166534, #86efac); }
+.tag-mid { background: light-dark(#e0e7ff, rgba(99, 102, 241, 0.25)); color: light-dark(#3730a3, #c7d2fe); }
+.tag-worst { background: light-dark(#fee2e2, rgba(239, 68, 68, 0.24)); color: light-dark(#991b1b, #fecaca); }
 
 .btn-dashed {
   min-height: 44px;
@@ -806,7 +810,8 @@ h1[tabindex='-1']:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px dashed var(--primary);
+  /* solid: dashed lines mean the Lead-2 baseline only. --muted keeps the edge at 3:1 or better (WCAG 1.4.11) */
+  border: 1px solid var(--muted);
   border-radius: 999px;
   background: var(--surface);
   color: var(--primary);
@@ -814,6 +819,11 @@ h1[tabindex='-1']:focus-visible {
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.btn-dashed:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .picker-other {
@@ -859,6 +869,12 @@ h1[tabindex='-1']:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.copy-note {
+  flex-basis: 100%;
+  font-size: 14px;
+  color: var(--ink);
 }
 
 .outputs-head {
@@ -970,7 +986,7 @@ h1[tabindex='-1']:focus-visible {
 }
 
 .ref-label {
-  margin-bottom: 6px;
+  margin: 0 0 6px;
   font-size: 13px;
   font-weight: 700;
   color: var(--muted);
@@ -1795,15 +1811,6 @@ mark.diff {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
 .stat-link {
   min-height: 44px;
   padding: 0 2px;
@@ -1923,7 +1930,6 @@ details.chart-data > summary:focus-visible {
 
 .chart-data table {
   width: 100%;
-  min-width: 360px;
   border-collapse: collapse;
   font-size: 14px;
 }
@@ -1950,6 +1956,8 @@ details.chart-data > summary:focus-visible {
 }
 
 .chart-data thead th {
+  /* a header never breaks at its hyphen (ROUGE-L); a narrow screen scrolls the table instead */
+  white-space: nowrap;
   font-size: 13px;
   color: var(--muted);
 }
@@ -1964,4 +1972,68 @@ details.chart-data > summary:focus-visible {
 
 .chart-data td {
   font-family: var(--font-mono);
+}
+
+/* Text wrapping and figures */
+.masthead h1,
+.section-title,
+.chart-card h2,
+.abstractive-text h2 {
+  text-wrap: balance;
+}
+
+.hero-sub,
+.excerpt,
+.finding p,
+.behind li p,
+.side-card.is-muted p {
+  text-wrap: pretty;
+}
+
+.hero-stats dd,
+.score-card-value,
+.score,
+.data-table .num,
+.chart-data td,
+.baseline-score,
+.hero-shrink {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Button feedback: a tint on hover (pointer devices only), a small press on activation */
+@media (hover: hover) {
+  .btn-dashed:not(:disabled):hover,
+  .btn-outline:hover {
+    background: var(--sel);
+  }
+
+  /* these two sit on the dark masthead and hero card in both themes */
+  .btn-ghost:hover,
+  .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.btn-dashed:not(:disabled):active,
+.btn-ghost:active,
+.btn-outline:active,
+.chip:active,
+.segmented button:active,
+.tab:active {
+  transform: scale(0.97);
+}
+
+/* Last in the file, so no later rule can bring motion back */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* with the animation off there is nothing to replay */
+  .hero-card .btn-ghost {
+    display: none;
+  }
 }

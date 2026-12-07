@@ -127,6 +127,21 @@ test.describe('pengumuman lewat wilayah status', () => {
     await expect(page.getByRole('button', { name: 'Tautan disalin' })).toHaveCount(0)
   })
 
+  test('kembali ke "Semua cerita" mengumumkan jumlah, bukan cerita yang tidak berubah', async ({ page }) => {
+    await page.goto('#/')
+    const status = page.locator('#alat').getByRole('status')
+    const filter = page.locator('.picker-filter select')
+
+    await filter.selectOption({ index: 1 })
+    await expect(status).toContainText('cerita cocok')
+    const story = await page.locator('.picker-row select').inputValue()
+
+    await filter.selectOption('')
+    await expect(page.locator('.picker-row select')).toHaveValue(story)
+    await expect(status).toHaveText('70 dari 70 cerita cocok')
+    await expect(status).not.toContainText('Menampilkan cerita')
+  })
+
   test('salin tautan mengumumkan "Tautan disalin", ganti bahasa tidak membunyikan pesan baru', async ({ page }) => {
     await page.goto('#/')
     const status = page.locator('#alat').getByRole('status')
@@ -193,6 +208,11 @@ test.describe('pengumuman lewat wilayah status', () => {
       await expect(page.locator('#alat').getByRole('status')).toHaveText('Could not copy the link.')
       // the button keeps its own label: nothing says "copied"
       await expect(page.getByRole('button', { name: 'Copy story link' })).toBeVisible()
+      // sighted users see the failure too; hidden from assistive tech so it is not read twice
+      const note = page.locator('#alat .actions .copy-note')
+      await expect(note).toBeVisible()
+      await expect(note).toHaveText('Could not copy the link.')
+      await expect(note).toHaveAttribute('aria-hidden', 'true')
     })
   })
 })

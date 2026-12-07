@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { CONFIG, DATASET, DOCS, FEATURED_IDS } from '../data/results.ts'
+import { CONFIG, DATASET, DOCS, FEATURED_IDS, getDoc } from '../data/results.ts'
 import type { Doc, Lang, ModelId, Part } from '../data/types.ts'
 import { useLang } from '../i18n/useLang.ts'
 import { markAgainst, outputText, wordSet } from '../lib/compare.ts'
@@ -44,7 +44,7 @@ export function Summarizer({ id, filter, onPick, onFilter, onShuffle }: Props) {
   const [compare, setCompare] = useState<Compare>('ref')
   const [seen, setSeen] = useState<Seen>({ id, filter, lang })
   const [status, setStatus] = useState<Status>({ text: '' })
-  const doc = DOCS.find((d) => d.id === id)!
+  const doc = getDoc(id)
   const matches = storyIds(filter)
   // the current story stays listed even when a featured chip picked it outside the filter
   const options = DOCS.filter((d) => d.id === doc.id || matches.includes(d.id))
@@ -55,8 +55,8 @@ export function Summarizer({ id, filter, onPick, onFilter, onShuffle }: Props) {
   // story says both. A language switch clears the message instead of re-announcing it translated.
   // Compared against the last render, not an effect.
   if (seen.lang !== lang || seen.id !== id || seen.filter !== filter) {
-    const count = seen.filter !== filter && filter ? t.demo.matchCount(matches.length, DOCS.length) : ''
-    const story = seen.id !== id || !count ? t.demo.nowShowing(doc.id, doc.title) : ''
+    const count = seen.filter !== filter ? t.demo.matchCount(matches.length, DOCS.length) : ''
+    const story = seen.id !== id ? t.demo.nowShowing(doc.id, doc.title) : ''
     setSeen({ id, filter, lang })
     if (seen.lang !== lang) setStatus({ text: '' })
     else setStatus({ text: [count, story].filter(Boolean).join('. ') })
@@ -107,7 +107,7 @@ export function Summarizer({ id, filter, onPick, onFilter, onShuffle }: Props) {
             {t.demo.pickStory(CONFIG.testDocs)}
           </span>
           {FEATURED_IDS.map((fid) => {
-            const d = DOCS.find((x) => x.id === fid)!
+            const d = getDoc(fid)
             return (
               <label key={fid} className="chip">
                 <input
@@ -123,7 +123,7 @@ export function Summarizer({ id, filter, onPick, onFilter, onShuffle }: Props) {
             )
           })}
         </div>
-        <div className="picker-row" role="group">
+        <div className="picker-row">
           <label className="picker-other">
             <span className="picker-label">{t.demo.pickOther}</span>
             <select className="picker-select" value={doc.id} onChange={(e) => onPick(Number(e.target.value))}>
@@ -187,7 +187,7 @@ export function Summarizer({ id, filter, onPick, onFilter, onShuffle }: Props) {
             </p>
           </div>
           <div className="ref-box">
-            <div className="ref-label">{t.demo.refLabel}</div>
+            <h3 className="ref-label">{t.demo.refLabel}</h3>
             <p lang="jv">{doc.ref}</p>
             <p className="translation">
               {doc.tr ? (
@@ -209,6 +209,12 @@ export function Summarizer({ id, filter, onPick, onFilter, onShuffle }: Props) {
             <button type="button" className="btn-dashed" onClick={handleDownloadJson}>
               {t.demo.downloadJson}
             </button>
+            {/* the live region already says this; this copy is for people who see the page */}
+            {status.text === t.demo.copyFailed && (
+              <span className="copy-note" aria-hidden="true">
+                {t.demo.copyFailed}
+              </span>
+            )}
           </div>
         </div>
 

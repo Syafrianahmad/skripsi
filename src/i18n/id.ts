@@ -26,7 +26,8 @@ export const id = {
     caption: (docId: number, sentences: number, total: number) => `Contoh terbaik dari ${total}: #${docId}, ${sentences} kalimat`,
     replay: 'Putar ulang',
     words: 'kata',
-    note: 'Keluaran asli model Hybrid, ROUGE-L 1,0.',
+    cutMarker: '(dibuang)',
+    note: (score: string) => `Referensi lead-2. Hybrid menghasilkan dua kalimat yang sama (beda tanda kutip dan huruf besar), ROUGE-L ${score}.`,
   },
   demo: {
     sectionLabel: 'Alat peringkas',

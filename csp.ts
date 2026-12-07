@@ -36,5 +36,5 @@ export function withCsp(html: string): string {
     "base-uri 'self'",
     "form-action 'none'",
   ].join('; ')
-  return html.replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`)
+  return html.replace(/<head\b[^>]*>/, (head) => `${head}\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`)
 }

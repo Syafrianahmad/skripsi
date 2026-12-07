@@ -9,6 +9,14 @@ describe('withCsp', () => {
     expect(withCsp(page('<title>x</title>'))).toMatch(/<head>\s*<meta http-equiv="Content-Security-Policy"/)
   })
 
+  it('also finds a <head> that carries attributes, and never mistakes <header> for it', () => {
+    const html = '<!doctype html><html><head data-x="1"><title>x</title></head><body><header></header></body></html>'
+    const out = withCsp(html)
+    expect(out).toMatch(/<head data-x="1">\s*<meta http-equiv="Content-Security-Policy"/)
+    expect(out.match(/Content-Security-Policy/g)).toHaveLength(1)
+    expect(out).toContain('<header></header>')
+  })
+
   it('allows an inline script by its sha256 hash, never by unsafe-inline', () => {
     // sha256 of the empty string
     const policy = policyOf(withCsp(page('<script></script>')))

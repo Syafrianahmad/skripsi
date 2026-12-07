@@ -88,9 +88,10 @@ Tanpa breakpoint: `.results-row` memakai flex-basis 700 px untuk grafik dan 300 
 |---|---|
 | Header/nav | tautan hanya ke halaman/bagian yang ada; item aktif latar putih 12%; sakelar ID/EN `aria-pressed`; tombol tema ber-`aria-label` sesuai bahasa aktif (`t.nav.themeToLight` / `themeToDark`) |
 | Skip link | `<button class="skip-link">` pertama di urutan tab; memfokus `<main id="main" tabIndex={-1}>`. Jangan `href="#main"`, itu merusak hash route |
-| Chip cerita | `<input type="radio">` sr-only di dalam `label.chip`, semua di satu `role="radiogroup"` yang hanya berisi chip (select dan tombol di luar); tag best/mid/worst berwarna lembut (hijau, indigo, merah) dengan teks, bukan warna saja |
+| Chip cerita | `<input type="radio">` sr-only di dalam `label.chip`, semua di satu `role="radiogroup"` yang hanya berisi chip (select dan tombol di luar); tag best/mid/worst berwarna lembut (hijau, indigo, merah) lewat `light-dark()`, kontras teks >= 4,5:1 di kedua tema, dengan teks, bukan warna saja |
+| Tombol aksi | `.btn-dashed` (nama kelas lama) bergaris **utuh** `1px solid var(--muted)`; garis putus-putus hanya untuk baseline Lead-2. Hover lembut hanya di perangkat berpointer, tekan `scale(0.97)`, nonaktif `opacity: 0.5`. Salin tautan yang gagal juga tampil sebagai teks (`.copy-note`) |
 | Kartu model | urutan Hybrid, GTrans, Murni; kartu Hybrid border 2px `--primary`; bar skor `scaleX` dengan transisi `transform` 300 ms; skor dua desimal |
-| Hero | kalimat yang dibuang dalam `<del class="cut">` (dicoret, opacity 0.6, animasi `dim` mati saat reduced motion); kalimat yang dipertahankan disorot `.keep` |
+| Hero | kalimat yang dibuang dalam `<del class="cut">` (dicoret, opacity 0.6, animasi `dim` mati saat reduced motion); kalimat yang dipertahankan disorot `.keep`; tiap `<del>` diawali penanda sr-only "(dibuang)" / "(dropped)" |
 | Sorotan beda-referensi | `--hl-bg` + garis bawah `--hl-line` 2px; sr-only `(beda)` di setiap sorotan; legenda di bawah kolom |
 | Kartu temuan | variasi isi (token monospace, angka besar); satu kartu biru solid untuk temuan terpenting |
 | Kartu baseline | border putus-putus, latar `--surface-2`, label "tanpa model" |
@@ -102,7 +103,7 @@ Tanpa breakpoint: `.results-row` memakai flex-basis 700 px untuk grafik dan 300 
 
 - Durasi: 100ms (tekan), 150ms (hover), 200-300ms (masuk), 900ms (garis grafik). Easing keluar `cubic-bezier(.16,1,.3,1)`.
 - Animasi masuk (`rv`) berurutan 60-80ms; scroll-reveal hanya bila `animation-timeline: view()` didukung.
-- Hero: kalimat yang dibuang meredup, yang dipertahankan disorot amber; ada tombol putar ulang.
+- Hero: kalimat yang dibuang meredup, yang dipertahankan disorot amber; ada tombol putar ulang (disembunyikan saat reduced motion). Baris kaki kartu masuk pada 350 ms dan 400 ms.
 - Animasi gerak memakai `transform` dan `opacity`. Pengecualian yang ada di kode: garis grafik (`.line`, `stroke-dashoffset`), transisi warna pada chip, baris tabel, dan `.lang-btn`. `prefers-reduced-motion: reduce` mematikan semuanya.
 
 ## Aksesibilitas

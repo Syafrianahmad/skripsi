@@ -19,6 +19,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       # actions are pinned to a commit SHA (the tag is in the comment); Dependabot bumps them
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,7 +49,7 @@ jobs:
       # This run checks the fresh build; without dist/ vitest finds no test file and the step fails.
       - run: npx vitest run dist.test.ts
 
-      - name: Size budget (JS gzip and woff2)
+      - name: Size budget (HTML and JS gzip, woff2)
         run: npm run size
 
       - name: Playwright version (cache key)
