@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import { ConfigList } from '../components/ConfigList.tsx'
 import { DistributionChart } from '../components/DistributionChart.tsx'
 import { CurveChart } from '../components/CurveChart.tsx'
 import { Masthead } from '../components/Masthead.tsx'
@@ -29,21 +28,20 @@ export function ResultsPage() {
           <p className="hero-sub rv" style={{ animationDelay: '100ms' }}>
             {r.intro}
           </p>
+          <p className="hero-note rv" style={{ animationDelay: '150ms' }}>
+            {r.baselineWarning(formatDec(BASELINE.rougeL, lang, 3))}
+          </p>
         </section>
       </Masthead>
       <main id="main" tabIndex={-1} className="results-main container">
         <ScoreCards />
 
-        <section className="results-row">
-          <TrainingChart />
-          <aside className="results-aside sr">
-            <ConfigList />
-            <div className="side-card is-muted">
-              <h2>{r.limitations.title}</h2>
-              <p>{r.limitations.body(formatDec(BASELINE.rougeL, lang, 3))}</p>
-            </div>
-          </aside>
-        </section>
+        <TrainingChart />
+
+        <div className="side-card is-muted sr">
+          <h2>{r.limitations.title}</h2>
+          <p>{r.limitations.body(formatDec(BASELINE.rougeL, lang, 3))}</p>
+        </div>
 
         <CurveChart />
 

@@ -32,14 +32,15 @@ Sumber kebenaran visual: `docs/design/*.dc.html`. Dokumen ini merangkum token da
 | `--hl-bg` / `--hl-line` | `#FFE4E6` / `#E11D48` | `rgba(244,63,94,.28)` / `#FB7185` | sorot bagian yang beda dari referensi |
 | `--good` | `#166534` | `#4ADE80` | kenaikan positif |
 | `--focus` | `#B45309` | `#F59E0B` | cincin fokus (amber `#F59E0B` hanya 2.15:1 di atas putih) |
-| `--series-murni` | `#EA580C` | `#FED7AA` | seri grafik Murni (garis putus-putus, pola diagonal di histogram) |
-| `--series-gtrans` | `#3B0764` | `#8250F2` | seri grafik GTrans (garis titik-titik, pola titik di histogram) |
+| `--heat` | `#1E3A5F` | `#2563EB` | warna peta panas, dicampur ke `--surface` lewat `color-mix()` |
+| `--series-murni` | `#EA580C` | `#FED7AA` | seri grafik Murni (garis putus-putus) |
+| `--series-gtrans` | `#3B0764` | `#8250F2` | seri grafik GTrans (garis titik-titik) |
 
 Tetap (tidak berubah per tema): hero `#13294B`, teks hero `#FFFFFF`/`#CBD5E1`, aksen `#F59E0B` (logo, fokus di dalam band biru) dan `#FBBF24` (angka kunci di hero).
 
 Kontras seri (angka dari komentar di `src/styles.css`, bukan hasil ukur ulang dokumen ini): terang, Murni 3,56:1 dan GTrans 14,99:1 terhadap `#fff`, Murni terhadap GTrans 4,21:1. Gelap, Murni 12,8:1 dan GTrans 3,62:1 terhadap `#111a2e`, Murni terhadap GTrans 3,54:1. Murni dan GTrans memenuhi >= 3:1 terhadap permukaan di kedua tema. Keputusan audit: kontras Hybrid (`--primary`) terhadap seri lain boleh di bawah 3:1, karena pembedanya garis solid dan penanda segitiga. Tiga warna tidak mungkin saling >= 3:1 sekaligus di latar putih, jadi pola dan bentuk adalah pembeda wajib.
 
-Aturan: maksimal 2-3 warna inti + 1 aksen. Warna tidak pernah menjadi satu-satunya pembeda: garis Murni putus-putus (`6 5`), GTrans titik-titik (`2 3`), Hybrid solid; penanda Murni lingkaran, GTrans kotak, Hybrid segitiga (`MODEL_DASH` dan `MODEL_SHAPE` di `src/components/models.ts`); label langsung di ujung garis. Sorotan beda (`--hl-bg`, `<mark class="diff">`) wajib punya penanda non-warna: garis bawah 2px (`inset 0 -2px`), dan `<span class="sr-only">` berisi `demo.diffMarker` ("(beda)") di setiap sorotan. Legenda di bawah kolom punya tambahan sr-only `demo.diffLegend`. Batang histogram: Murni pola garis diagonal (`<pattern>`), GTrans pola titik, Hybrid solid. Id `<pattern>` berprefiks `dist-pat-` (hanya histogram), supaya tidak bentrok antar grafik.
+Aturan: maksimal 2-3 warna inti + 1 aksen. Warna tidak pernah menjadi satu-satunya pembeda: garis Murni putus-putus (`6 5`), GTrans titik-titik (`2 3`), Hybrid solid; penanda Murni lingkaran, GTrans kotak, Hybrid segitiga (`MODEL_DASH` dan `MODEL_SHAPE` di `src/components/models.ts`); label langsung di ujung garis. Sorotan beda (`--hl-bg`, `<mark class="diff">`) wajib punya penanda non-warna: garis bawah 2px (`inset 0 -2px`), dan `<span class="sr-only">` berisi `demo.diffMarker` ("(beda)") di setiap sorotan. Legenda di bawah kolom punya tambahan sr-only `demo.diffLegend`. Peta panas selalu mencetak angkanya di dalam sel; warna hanya mengulang angka itu.
 
 ## Tipografi
 
@@ -70,9 +71,10 @@ Variabel CSS tidak bisa dipakai di kondisi `@media`, jadi nilainya ditulis liter
 |---|---|
 | `(max-width: 767.98px)` | header jadi dua baris di bawah 768px: baris 1 merek, bahasa, dan tema; baris 2 tiga tautan berbagi satu baris penuh (`.nav-links` menjadi `display: contents`). `.tool-body` satu kolom; `.tool-col-out` pindah ke bawah |
 | `(max-width: 479.98px)` | padding `.chart-card`, `.side-card`, `.tool-col` 20px; `.picker` 16px 20px |
+| `(max-width: 379.98px)` | teks `.tab` 13px, padding tabel tab grafik dirapatkan, baris Pengaturan jadi label di atas nilai (selain aturan header yang sudah ada) |
 | `(max-width: 359.98px)` | header di 320px: padding samping 16px, merek 14px, logo 26px |
-| `(min-width: 480px)` | `.score-cards` 2 kolom |
-| `(min-width: 768px)` | `.hero-stats` 4 kolom (di bawah itu 2x2) |
+| `(min-width: 480px)` | `.score-cards` 2 kolom; `.heat-summary` 3 kolom (di bawah itu 1, tidak pernah 2) |
+| `(min-width: 768px)` | `.hero-stats` 4 kolom (di bawah itu 2x2); `.config-groups` 2 kolom (2x2) |
 | `(min-width: 1280px)` | `.score-cards` 4 kolom |
 | `(hover: hover)` | efek hover (chip, `.picker-select`, `.finding`, `.score-card`, tautan nav, baris tabel, `.stat-link`) hanya untuk pointer |
 | `(forced-colors: active)` | tab terpilih memakai `Highlight`; chip, segmented, dan tombol bahasa terpilih mendapat outline; bar memakai outline |
@@ -80,7 +82,7 @@ Variabel CSS tidak bisa dipakai di kondisi `@media`, jadi nilainya ditulis liter
 
 Aturan header mobile: di bawah 768px header dua baris (lihat tabel). Tinggi header diukur sekitar 105 px pada semua lebar di bawah 768px (ukuran audit, belum diukur ulang di dokumen ini). E2E menjaga batas 120 px untuk lebar 767 px ke bawah (`e2e/responsive.e2e.ts`, konstanta `HEADER_MAX`).
 
-Tanpa breakpoint: `.results-row` memakai flex-basis 700 px untuk grafik dan 300 px untuk kolom samping (dibungkus, jadi bertumpuk bila sempit). Tata letak lain memakai `auto-fit` + `minmax` (misal `.finding-grid`, min 400px). Grafik punya lebar minimum di dalam `.chart-scroll` yang bisa digulir: 680px untuk grafik dengan viewBox 680 (kurva dan distribusi), 640px untuk grafik latihan (viewBox 640). Di bawah lebar itu grafik tidak mengecil, cukup digulir.
+Tanpa breakpoint: halaman Hasil satu kolom penuh. Tata letak lain memakai `auto-fit` + `minmax` (misal `.finding-grid`, min 400px). Grafik punya lebar minimum di dalam `.chart-scroll` yang bisa digulir: 680px untuk kurva (viewBox 680), 640px untuk grafik latihan (viewBox 640). Peta panas sebaran punya `min-width: 560px` di dalam `.table-wrap`. Di bawah lebar itu isi tidak mengecil, cukup digulir.
 
 ## Komponen
 
@@ -95,8 +97,13 @@ Tanpa breakpoint: `.results-row` memakai flex-basis 700 px untuk grafik dan 300 
 | Sorotan beda-referensi | `--hl-bg` + garis bawah `--hl-line` 2px; sr-only `(beda)` di setiap sorotan; legenda di bawah kolom |
 | Kartu temuan | variasi isi (token monospace, angka besar); satu kartu biru solid untuk temuan terpenting |
 | Kartu baseline | border putus-putus, latar `--surface-2`, label "tanpa model" |
-| Tab kurva | `role="tablist"`, garis bawah 3px `--primary` pada tab terpilih (bukan hanya tint thumb); panah kiri/kanan, Home, dan End berpindah dan memindah fokus (`nextMetric` di `src/lib/chart.ts`). Tab terpilih `tabIndex={0}`, lainnya `-1`. `#curve-panel` (tabpanel) tidak fokus-able, supaya tidak menjadi tab stop kedua; tab stop berikutnya adalah `.chart-scroll` (`role="region"`, `tabindex="0"`, label unik) |
-| Grafik SVG | `role="img"` + `aria-label` ringkas, `<title>` per titik, label langsung. Pembeda selain warna: pola garis (`MODEL_DASH`), bentuk penanda (`MODEL_SHAPE`), pola batang histogram. Tiap grafik punya `details.chart-data` (`<summary>` unik) berisi `ChartTable` (`src/components/ChartTable.tsx`). Koordinat SVG tetap titik (bukan koma) |
+| Tab (`TabList.tsx`) | `role="tablist"` bernama, thumb geser selebar `1 / --tab-count` (2 atau 3 tab), garis bawah 3px `--primary` pada tab terpilih; panah kiri/kanan, Home, End berpindah dan memindah fokus (`nextTab` di `src/lib/chart.ts`). Tab terpilih `tabIndex={0}`, lainnya `-1`. Tabpanel tidak fokus-able, kecuali Pengaturan yang tidak punya isi fokus-able |
+| Kartu pertama Hasil | satu kartu penuh, tab Grafik, Tabel (3 skenario + baris lead-2), Pengaturan (4 grup: Data, Model, Pelatihan, Evaluasi). Catatan keterbatasan penuh tepat di bawahnya; masthead menyebut baseline masih unggul |
+| Kartu kurva | metrik `ROUGE-L / Loss` memakai `.segmented` + `aria-pressed` (bukan tablist bersarang), tampilan Grafik / Tabel memakai `TabList`. Loss memakai sumbu log 0,1 sampai 10 (`yLossLog`, `YAxisLog`) dengan catatan di bawah grafik; label seri kanan dijaga berjarak 18px (`spreadLabels`) |
+| Peta panas sebaran | `<table>` 3x10, dua baris `<thead>` (grup "di bawah 0,5" dan "0,5 ke atas", lalu batas bawah rentang dengan rentang lengkap `sr-only`). Porsi warna `heatPercent` (10 sampai 98% dari hitungan tertinggi); sel 0 memakai `--sel` + `--muted`. Tiga kartu ringkasan di bawahnya |
+| Rincian skenario | ROUGE-1, ROUGE-2, ROUGE-L diwarnai relatif per kolom (`scenarioHeatPercent`, 10 sampai 90%); baris lead-2 tidak diwarnai. Kotak warna model di depan nama (putus-putus untuk lead-2). Selisih sebagai chip hijau (positif) atau netral (0); kolomnya tidak disembunyikan di layar sempit |
+| Teks di sel panas | `--ink` (gelap: `#F8FAFC`), putih mulai 69% (`isHeatDark`). Di tema terang porsi 64 sampai 68% di bawah 4,5:1 dengan kedua warna teks; data saat ini tidak jatuh di sana dan dijaga `distribution.test.ts` |
+| Grafik SVG | `role="img"` + `aria-label` ringkas, `<title>` per titik, label langsung. Pembeda selain warna: pola garis (`MODEL_DASH`) dan bentuk penanda (`MODEL_SHAPE`). Angkanya ada di tab Tabel kartu yang sama (`ChartTable`). Koordinat SVG tetap titik (bukan koma) |
 | Tabel | `<caption>`, `<th scope>`, `.table-wrap` (`role="region"`, `tabindex="0"`, label unik) dengan scroll horizontal di dalam kartu |
 
 ## Motion
@@ -110,14 +117,14 @@ Tanpa breakpoint: `.results-row` memakai flex-basis 700 px untuk grafik dan 300 
 
 - Kontras: teks normal >= 4.5:1, teks besar >= 3:1. Diuji di kedua tema lewat axe pada E2E; node yang axe tandai "incomplete" tidak dihitung gagal (lihat `TESTING.md`).
 - Fokus: `outline: 2px solid var(--focus); outline-offset: 2px` pada semua kontrol. Di band biru (`.masthead`) memakai `--accent` (#F59E0B); di kartu biru temuan memakai `--accent-soft` (#FBBF24). Skip link (`<button class="skip-link">`) berlatar `--accent-soft` dengan teks gelap 11,2:1, dan saat fokus mendapat outline putih 3px plus cincin gelap 5px (`box-shadow`). Pengecualian `outline: none`: `main` dan `section[tabindex='-1']` (target fokus programatik untuk seluruh wilayah). Jangan tambah pengecualian lain tanpa pengganti fokus.
-- Area yang bisa digulir (`.chart-scroll`, `.table-wrap`) adalah tab stop dan punya cincin fokus sendiri. `details.chart-data > summary` memakai outline `-4px` di dalam kotaknya, karena `details` memotong yang keluar.
-- Forced colors (`@media (forced-colors: active)`): chip terpilih, `segmented` aktif, dan tombol bahasa aktif mendapat `outline: 2px solid Highlight`; tab terpilih memakai bar `Highlight`; `.bar-fill` memakai outline `CanvasText`. Diperiksa E2E lewat computed style `outline-style`, bukan dengan mode Windows High Contrast sungguhan.
+- Area yang bisa digulir (`.chart-scroll`, `.table-wrap`) adalah tab stop dan punya cincin fokus sendiri.
+- Forced colors (`@media (forced-colors: active)`): chip terpilih, `segmented` aktif, dan tombol bahasa aktif mendapat `outline: 2px solid Highlight`; tab terpilih memakai bar `Highlight`; sel peta panas mendapat border `CanvasText` (sel 0 `GrayText`); `.bar-fill` memakai outline `CanvasText`. Diperiksa E2E lewat computed style `outline-style`, bukan dengan mode Windows High Contrast sungguhan.
 - Grafik di layar sempit: lebar minimum 680 px (640 px untuk grafik latihan) dan digulir di dalam kartu (`.chart-scroll`, `tabindex="0"`), supaya teks sumbu tetap terbaca.
-- `overflow: hidden` hanya dipakai di `.sr-only`. Kontainer konten tidak memotong (`.tool` sudah tidak memotong). Kontainer yang menggulir dan `details.chart-data` diberi `position: relative`, karena elemen `.sr-only` di dalamnya harus tetap terpotong di dalam wadah yang menggulir.
+- `overflow: hidden` hanya dipakai di `.sr-only`. Kontainer konten tidak memotong (`.tool` sudah tidak memotong). Kontainer yang menggulir diberi `position: relative`, karena elemen `.sr-only` di dalamnya harus tetap terpotong di dalam wadah yang menggulir.
 - Region `role="status"` (polite) hanya untuk pesan "Tautan disalin" dan hitungan (satu region di `Summarizer`). Ganti bahasa tidak boleh membunyikannya; pesan dikosongkan saat bahasa berganti.
 - Tautan eksternal: `rel="noopener noreferrer"`.
 
-**Keputusan aksesibilitas yang diterima (2026-10-14):** (a) judul cerita Jawa di wilayah `role="status"` tidak diberi `lang="jv"`, karena kamus bertipe string dan judul diperlakukan seperti nama diri (pengecualian WCAG 3.1.2); judul di chip dan opsi select tetap `lang="jv"`. (b) Kartu model (`article`) tidak diberi nama aksesibel, karena h3 di dalamnya sudah cukup. (c) Tiga `details.chart-data` yang tertutup tetap di-mount, tanpa biaya layout. (d) Tiga seri tidak mungkin saling 3:1 di latar putih, jadi pola, dash, dan bentuk penanda adalah pembeda wajib (lihat "Kontras seri" di atas). (e) Node `incomplete` axe untuk kontras (29 di beranda, 54 di Hasil) dicek manual, bukan dihitung gagal; lihat `TESTING.md`.
+**Keputusan aksesibilitas yang diterima (2026-10-14):** (a) judul cerita Jawa di wilayah `role="status"` tidak diberi `lang="jv"`, karena kamus bertipe string dan judul diperlakukan seperti nama diri (pengecualian WCAG 3.1.2); judul di chip dan opsi select tetap `lang="jv"`. (b) Kartu model (`article`) tidak diberi nama aksesibel, karena h3 di dalamnya sudah cukup. (c) Tab yang tidak aktif tidak di-mount. (d) Tiga seri tidak mungkin saling 3:1 di latar putih, jadi pola, dash, dan bentuk penanda adalah pembeda wajib (lihat "Kontras seri" di atas). (e) Node `incomplete` axe untuk kontras (29 di beranda, 54 di Hasil) dicek manual, bukan dihitung gagal; lihat `TESTING.md`.
 
 ## Dilarang (anti-slop)
 

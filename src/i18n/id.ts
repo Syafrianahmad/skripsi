@@ -125,6 +125,8 @@ export const id = {
     title: 'Detail eksperimen',
     intro:
       'Lampiran untuk halaman utama: skor tiap skenario dibanding baseline, kurva pelatihan, tingkat abstraktif, dan konfigurasi lengkap.',
+    baselineWarning: (score: string) => `Catatan: baseline lead-2 tanpa model (${score}) masih mengungguli ketiga model.`,
+    views: { chart: 'Grafik', table: 'Tabel', setup: 'Pengaturan' },
     scoresLabel: 'Ringkasan skor',
     pairsCount: (n: string) => `${n} pasangan`,
     startingPoint: 'ROUGE-L, titik awal',
@@ -135,14 +137,15 @@ export const id = {
     baselineNote: 'Dua kalimat pertama, tanpa filter',
     training: {
       title: 'Makin banyak data latih, makin tinggi ROUGE-L',
-      subtitle: 'Sumbu X: jumlah pasangan latih. Sumbu Y: ROUGE-L pada 70 dokumen uji.',
+      subtitle: 'ROUGE-L pada 70 dokumen uji, dengan pengaturan eksperimennya.',
+      tabsLabel: 'Tampilan hasil latih',
       xAxis: 'pasangan data latih',
       baselineLabel: (score: string) => `Baseline lead-2, tanpa model: ${score}`,
       alt: (points: string) => `Grafik ROUGE-L terhadap jumlah data latih: ${points}`,
       pointTitle: (model: string, pairs: string, value: string) => `${model}, ${pairs} pasangan: ROUGE-L ${value}`,
     },
     config: {
-      title: 'Pengaturan eksperimen',
+      groups: { data: 'Data', model: 'Model', training: 'Pelatihan', evaluation: 'Evaluasi' },
       model: 'Model',
       epochs: 'Epoch',
       split: 'Pembagian',
@@ -173,30 +176,32 @@ export const id = {
       subtitle:
         'Jumlah dari 70 dokumen uji di tiap rentang 0,1, per skenario. Ekor di kiri (di bawah 0,5) adalah dokumen yang dijelaskan filter lead-2 di bagian Temuan.',
       lowBand: 'di bawah 0,5',
-      xAxis: 'rentang ROUGE-L per dokumen',
-      alt: (summary: string) => `Histogram ROUGE-L per dokumen untuk tiga skenario. Jumlah dokumen di bawah 0,5: ${summary}.`,
-      barTitle: (model: string, from: string, to: string, n: number) => `${model}, ${from}–${to}: ${n} cerita`,
+      highBand: '0,5 ke atas',
+      tableCaption: 'Jumlah dokumen per rentang ROUGE-L',
+      binRange: (from: string, to: string) => `${from} sampai di bawah ${to}`,
+      binRangeLast: (from: string, to: string) => `${from} sampai ${to}`,
+      belowCount: (total: number) => `dari ${total} di bawah 0,5`,
+      heatNote: (max: number) =>
+        `Warna sel diskalakan ke ${max} dokumen (nilai tertinggi); angka di dalam sel tetap jumlah sebenarnya.`,
     },
     curve: {
       title: 'Kurva pelatihan per epoch',
       subtitle: (murni: number, gtrans: number, hybrid: number) =>
         `Diukur pada data validasi tiap akhir epoch. Murni ${murni}, GTrans ${gtrans}, Hybrid ${hybrid} dokumen validasi.`,
-      tabsLabel: 'Metrik kurva',
+      metricLabel: 'Metrik kurva',
+      tabsLabel: 'Tampilan kurva',
       lossLabel: 'Loss',
       xAxis: 'epoch',
       rougeAlt: 'ROUGE-L validasi per epoch untuk tiga skenario',
-      lossAlt: 'Loss validasi per epoch untuk tiga skenario',
-      clipNote:
-        'Sumbu dipotong di 1,0. Nilai di atasnya ditandai panah: loss Murni masih tinggi di epoch 1 sampai 2, dan GTrans di epoch 1.',
+      lossAlt: 'Loss validasi per epoch untuk tiga skenario, skala log 0,1 sampai 10',
+      logNote: (murniLoss: string) =>
+        `Skala log (0,1 sampai 10) supaya epoch 1 Murni (${murniLoss}) ikut tampil tanpa memotong sumbu.`,
       trainTime: (murni: number, gtrans: number, hybrid: number) =>
         `Waktu latih: Murni ${murni} menit, GTrans ${gtrans} menit, Hybrid ${hybrid} menit.`,
       pointTitle: (model: string, epoch: number, value: string) => `${model}, epoch ${epoch}: ${value}`,
     },
     chartData: {
-      summary: 'Data grafik',
       epoch: 'Epoch',
-      range: 'Rentang',
-      stories: (n: number) => `${n} cerita`,
     },
     scrollRegion: (title: string) => `${title} (area yang dapat digulir)`,
     abstractive: {
@@ -213,6 +218,7 @@ export const id = {
       pairs: 'Pasangan',
       delta: 'Selisih dari murni',
       none: 'tidak ada',
+      heatNote: 'Warna relatif per kolom, bukan skala 0 sampai 1. Baris lead-2 tidak diwarnai.',
       sources: {
         murni: 'Cerita Jawa asli',
         gtrans: 'Terjemahan Google',

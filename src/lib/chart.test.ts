@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextMetric, polyline, xEpoch, xPairs, yScore } from './chart.ts'
+import { LOSS_TICKS, nextTab, polyline, spreadLabels, xEpoch, xPairs, yLossLog, yScore } from './chart.ts'
 
 // Expected values are the hand-placed coordinates in docs/design/Hasil.dc.html.
 describe('yScore', () => {
@@ -15,7 +15,7 @@ describe('yScore', () => {
     expect(yScore(0.944)).toBeCloseTo(34.6, 1)
   })
 
-  it('clamps values above 1 to the top (loss axis is cut at 1.0)', () => {
+  it('clamps values above 1 to the top', () => {
     expect(yScore(6.881)).toBe(20)
   })
 })
@@ -51,19 +51,61 @@ describe('polyline', () => {
   })
 })
 
-describe('nextMetric', () => {
-  it('moves between the two curve metrics with the arrow keys', () => {
-    expect(nextMetric('rouge', 'ArrowRight')).toBe('loss')
-    expect(nextMetric('loss', 'ArrowLeft')).toBe('rouge')
+describe('nextTab', () => {
+  const two = ['chart', 'table'] as const
+  const three = ['chart', 'table', 'setup'] as const
+
+  it('moves with the arrow keys and wraps at both ends', () => {
+    expect(nextTab(three, 'chart', 'ArrowRight')).toBe('table')
+    expect(nextTab(three, 'setup', 'ArrowRight')).toBe('chart')
+    expect(nextTab(three, 'chart', 'ArrowLeft')).toBe('setup')
+    expect(nextTab(two, 'table', 'ArrowLeft')).toBe('chart')
   })
 
-  it('jumps to the first and last metric with Home and End', () => {
-    expect(nextMetric('loss', 'Home')).toBe('rouge')
-    expect(nextMetric('rouge', 'End')).toBe('loss')
+  it('jumps to the first and last tab with Home and End', () => {
+    expect(nextTab(three, 'setup', 'Home')).toBe('chart')
+    expect(nextTab(three, 'chart', 'End')).toBe('setup')
   })
 
   it('returns null for keys that do not move the tab', () => {
-    expect(nextMetric('rouge', 'a')).toBeNull()
-    expect(nextMetric('rouge', 'Enter')).toBeNull()
+    expect(nextTab(two, 'chart', 'a')).toBeNull()
+    expect(nextTab(two, 'chart', 'Enter')).toBeNull()
+  })
+})
+
+describe('yLossLog', () => {
+  it('maps the log axis 0.1..10 onto the plot, with 1 in the middle', () => {
+    expect(yLossLog(10)).toBe(20)
+    expect(yLossLog(1)).toBe(150)
+    expect(yLossLog(0.1)).toBe(280)
+  })
+
+  it('places a loss value by its logarithm', () => {
+    expect(yLossLog(6.881)).toBeCloseTo(41.1, 1)
+    expect(yLossLog(0.198)).toBeCloseTo(241.4, 1)
+  })
+
+  it('clamps values outside the axis', () => {
+    expect(yLossLog(50)).toBe(20)
+    expect(yLossLog(0.01)).toBe(280)
+    expect(yLossLog(0)).toBe(280)
+  })
+
+  it('has ticks from the top of the axis to the bottom', () => {
+    expect(LOSS_TICKS).toEqual([10, 3, 1, 0.3, 0.1])
+  })
+})
+
+describe('spreadLabels', () => {
+  it('leaves labels that are far enough apart', () => {
+    expect(spreadLabels([60, 100, 170], 18)).toEqual([60, 100, 170])
+  })
+
+  it('pushes a crowded label down and keeps the input order', () => {
+    expect(spreadLabels([210, 195, 241], 18)).toEqual([213, 195, 241])
+  })
+
+  it('cascades through three crowded labels', () => {
+    expect(spreadLabels([100, 101, 102], 18)).toEqual([100, 118, 136])
   })
 })

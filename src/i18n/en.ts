@@ -1,7 +1,5 @@
 import type { Dict } from './id.ts'
 
-const stories = (n: number) => (n === 1 ? '1 story' : `${n} stories`)
-
 export const en: Dict = {
   meta: {
     demoTitle: 'Ringkas Jawa: Javanese story summarizer demo',
@@ -125,6 +123,8 @@ export const en: Dict = {
     title: 'Experiment details',
     intro:
       'Appendix to the main page: each scenario\'s score against the baseline, training curves, abstractiveness, and the full configuration.',
+    baselineWarning: (score) => `Note: the no-model lead-2 baseline (${score}) still beats all three models.`,
+    views: { chart: 'Chart', table: 'Table', setup: 'Setup' },
     scoresLabel: 'Score summary',
     pairsCount: (n) => `${n} pairs`,
     startingPoint: 'ROUGE-L, starting point',
@@ -135,14 +135,15 @@ export const en: Dict = {
     baselineNote: 'First two sentences, no filter',
     training: {
       title: 'More training data, higher ROUGE-L',
-      subtitle: 'X axis: number of training pairs. Y axis: ROUGE-L on the 70 test documents.',
+      subtitle: 'ROUGE-L on the 70 test documents, with the experiment setup.',
+      tabsLabel: 'Training result view',
       xAxis: 'training pairs',
       baselineLabel: (score) => `Lead-2 baseline, no model: ${score}`,
       alt: (points) => `ROUGE-L against training data size: ${points}`,
       pointTitle: (model, pairs, value) => `${model}, ${pairs} pairs: ROUGE-L ${value}`,
     },
     config: {
-      title: 'Experiment setup',
+      groups: { data: 'Data', model: 'Model', training: 'Training', evaluation: 'Evaluation' },
       model: 'Model',
       epochs: 'Epochs',
       split: 'Split',
@@ -172,30 +173,32 @@ export const en: Dict = {
       subtitle:
         'Number of the 70 test documents in each 0.1 range, per scenario. The tail on the left (below 0.5) holds the documents that the lead-2 filter explains in the Findings section.',
       lowBand: 'below 0.5',
-      xAxis: 'ROUGE-L range per document',
-      alt: (summary) => `ROUGE-L histogram per document for three scenarios. Documents below 0.5: ${summary}.`,
-      barTitle: (model, from, to, n) => `${model}, ${from}–${to}: ${stories(n)}`,
+      highBand: '0.5 and above',
+      tableCaption: 'Documents per ROUGE-L range',
+      binRange: (from, to) => `${from} to under ${to}`,
+      binRangeLast: (from, to) => `${from} to ${to}`,
+      belowCount: (total) => `of ${total} below 0.5`,
+      heatNote: (max) =>
+        `Cell colour is scaled to ${max} documents (the highest value); the number in each cell is the actual count.`,
     },
     curve: {
       title: 'Training curve per epoch',
       subtitle: (murni, gtrans, hybrid) =>
         `Measured on validation data at the end of each epoch. Murni ${murni}, GTrans ${gtrans}, Hybrid ${hybrid} validation documents.`,
-      tabsLabel: 'Curve metric',
+      metricLabel: 'Curve metric',
+      tabsLabel: 'Curve view',
       lossLabel: 'Loss',
       xAxis: 'epoch',
       rougeAlt: 'Validation ROUGE-L per epoch for the three scenarios',
-      lossAlt: 'Validation loss per epoch for the three scenarios',
-      clipNote:
-        'The axis is cut at 1.0. Values above it are marked with an arrow: Murni stays high in epochs 1 and 2, and GTrans in epoch 1.',
+      lossAlt: 'Validation loss per epoch for the three scenarios, log scale 0.1 to 10',
+      logNote: (murniLoss) =>
+        `Log scale (0.1 to 10) so Murni epoch 1 (${murniLoss}) fits without cutting the axis.`,
       trainTime: (murni, gtrans, hybrid) =>
         `Training time: Murni ${murni} min, GTrans ${gtrans} min, Hybrid ${hybrid} min.`,
       pointTitle: (model, epoch, value) => `${model}, epoch ${epoch}: ${value}`,
     },
     chartData: {
-      summary: 'Chart data',
       epoch: 'Epoch',
-      range: 'Range',
-      stories,
     },
     scrollRegion: (title) => `${title} (scrollable area)`,
     abstractive: {
@@ -212,6 +215,7 @@ export const en: Dict = {
       pairs: 'Pairs',
       delta: 'Gain over Murni',
       none: 'none',
+      heatNote: 'Colour is relative within each column, not a 0 to 1 scale. The lead-2 row is not coloured.',
       sources: {
         murni: 'Original Javanese stories',
         gtrans: 'Google translation',

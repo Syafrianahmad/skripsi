@@ -42,7 +42,7 @@ The main feature of the project is a demo that shows the real outputs of the thr
 4. Experiment Details
    * Score card per scenario, compared with the baseline
    * Training data size vs. ROUGE-L chart
-   * ROUGE-L distribution per document (histogram per scenario, 70 documents)
+   * ROUGE-L distribution per document (heatmap per scenario, 70 documents)
    * Validation ROUGE-L and loss per epoch
    * New n-gram table and full scenario table (ROUGE-1, ROUGE-2, ROUGE-L)
    * Training configuration and limitations

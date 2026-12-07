@@ -30,6 +30,28 @@ test.describe('axe: 0 pelanggaran WCAG A/AA', () => {
   }
 })
 
+test.describe('axe: tab dan toggle halaman Hasil', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`hasil ${scheme}: Pengaturan, Loss (grafik dan tabel), dan tab Tabel tanpa pelanggaran`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme })
+      await page.goto('#/hasil')
+      const check = async (state: string) => {
+        const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
+        expect(
+          results.violations.map((v) => ({ id: v.id, targets: v.nodes.map((n) => n.target.join(' ')) })),
+          state,
+        ).toEqual([])
+      }
+      await page.locator('#training-tab-setup').click()
+      await page.locator('#curve-metric-loss').click()
+      await check('Pengaturan + grafik Loss')
+      await page.locator('#training-tab-table').click()
+      await page.locator('#curve-tab-table').click()
+      await check('Tabel latih + tabel Loss')
+    })
+  }
+})
+
 test.describe('skip link', () => {
   test.use({ locale: 'id-ID' })
 
@@ -66,7 +88,8 @@ test.describe('landmark bernama unik', () => {
     )
     const names = regions.map((r) => r.name)
     // the scrollable tables and charts all live on the results page
-    expect(regions.filter((r) => r.caption !== null), 'wilayah gulir dengan tabel').toHaveLength(2)
+    // heatmap, n-gram table, scenario table
+    expect(regions.filter((r) => r.caption !== null), 'wilayah gulir dengan tabel').toHaveLength(3)
     for (const r of regions) {
       if (r.caption !== null) expect(r.name, 'nama wilayah = caption').not.toBe(r.caption)
     }
