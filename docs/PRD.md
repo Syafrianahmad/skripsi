@@ -20,8 +20,8 @@ Prioritas utama: **portofolio**. Penguji tetap harus terlayani karena halaman Ha
 ## 3. Ruang lingkup
 
 ### Wajib (v1)
-1. Halaman **Demo**: hero sebelum/sesudah, alat peringkas dengan 5 cerita pilihan, dropdown untuk 70 cerita, tautan permanen per cerita (`#/demo#story=N`), unduh CSV/JSON, dan mode kata beda (vs referensi atau vs model lain), filter cerita menurut temuan (angka di kartu temuan langsung memfilter alat); keluaran tiga model dengan skor ROUGE-L, kartu temuan, bagian "di balik layar" (5 langkah).
-2. Halaman **Hasil**: kartu skor, grafik data latih vs ROUGE-L, kurva per epoch (ROUGE-L dan loss), histogram sebaran ROUGE-L per dokumen per skenario, tabel n-gram baru, tabel rincian skenario, konfigurasi eksperimen, catatan keterbatasan.
+1. Halaman **Demo**: hero sebelum/sesudah, alat peringkas dengan 5 cerita pilihan, kotak cari untuk 70 cerita (nomor atau judul), tautan permanen per cerita (`#/demo#story=N`), unduh CSV/JSON, dan mode kata beda (vs referensi atau vs model lain), filter cerita menurut temuan (angka di tabel temuan langsung memfilter alat); keluaran tiga model dengan skor ROUGE-L (bertab di ponsel), tabel temuan per model, bagian "di balik layar" (akordeon 5 langkah).
+2. Halaman **Hasil**: kartu skor, grafik data latih vs ROUGE-L, kurva per epoch (ROUGE-L dan loss), peta panas sebaran ROUGE-L per dokumen per skenario, tabel n-gram baru, tabel rincian skenario, konfigurasi eksperimen, catatan keterbatasan.
 3. Dua bahasa **ID/EN**, awal mengikuti browser, fallback EN.
 4. Mode **terang/gelap**, awal mengikuti sistem.
 5. Footer: nama, prodi, kampus, kredit dataset. Tanpa tautan profil (LinkedIn/GitHub), keputusan 2026-10-09.
@@ -64,7 +64,7 @@ Situs tidak boleh terlihat lebih baik dari hasilnya.
 
 ## 6. Wireframe (deskripsi)
 
-Sumber visual final: `docs/design/{Main,Hasil,Mobile}.dc.html`. Angka di wireframe memakai notasi UI Indonesia (koma desimal). Wireframe Inggris memakai titik.
+Gambaran susunan, bukan ukuran piksel; tampilan yang berlaku adalah kode di `src/`. Angka di wireframe memakai notasi UI Indonesia (koma desimal). Wireframe Inggris memakai titik.
 
 ```
 DEMO (desktop 1440)
@@ -74,24 +74,26 @@ DEMO (desktop 1440)
 |  Judul H1                       +-------------------+     |
 |  subjudul                       | sebelum -> sesudah|     |
 |  0,7976 | 0,867 | 97%+ | 70     | 46 -> 29 kata     |     |
+|  [Coba demonya ↓]               +-------------------+     |
 +----------------------------------------------------------+
 |  +----------------------------------------------------+  |  kartu mengambang
-|  | Pilih cerita: (68)(40)(69)(60)(50) [1–70 ▾] [Cerita acak]   |  |
+|  | [ Cari nomor atau judul ] [acak]                   |  |
+|  | CONTOH (68)(40)(69)(60)(50)            Filter [▾]  |  |
 |  | Cuplikan + referensi lead-2 | Hybrid / GTrans /    |  |
 |  | + terjemahan AI             | Murni (bar + skor)   |  |
 |  +----------------------------------------------------+  |
-|  TEMUAN: 4 kartu + strip "0,867 > 0,7976"                |
-|  DI BALIK LAYAR: 5 baris judul | isi   [Lihat hasil ->]  |
+|  TEMUAN: tabel 4 temuan x 3 model + "0,867 > 0,7976"     |
+|  DI BALIK LAYAR: akordeon 5 judul      [Lihat hasil ->]  |
 +----------------------------------------------------------+
 | Footer: nama, prodi, kampus | kredit dataset          |
 
 HASIL
   pita biru + judul | 4 kartu skor (baseline putus-putus)
-  grafik data-vs-skor (lebar) | konfigurasi + keterbatasan
-  kurva epoch [ROUGE-L|Loss] | tabel n-gram | tabel skenario
+  kartu data latih [Grafik|Tabel|Pengaturan] | keterbatasan
+  kurva epoch [ROUGE-L|Loss] | peta panas | tabel n-gram | tabel skenario
 
-MOBILE (375): satu kolom; chip cerita membungkus; keluaran di bawah cerita;
-tabel scroll horizontal di dalam kartu; tap target >= 44px.
+MOBILE (375): satu kolom; pil contoh membungkus; keluaran di bawah cerita, satu model per tab;
+baris temuan jadi kartu; tabel hasil scroll horizontal di dalam kartu; tap target >= 44px.
 ```
 
 ## 7. Kebutuhan non-fungsional

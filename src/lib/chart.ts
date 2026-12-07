@@ -1,5 +1,5 @@
 // Plot geometry shared by the SVG charts (viewBox 640-680 x 330, plot area x 60..600, y 20..280).
-// Constants come from the hand-placed coordinates in docs/design/Hasil.dc.html.
+// The constants are the hand-placed coordinates of the original design; chart.test.ts holds them.
 
 export const PLOT_TOP = 20
 export const PLOT_BOTTOM = 280

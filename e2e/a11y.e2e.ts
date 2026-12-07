@@ -157,10 +157,10 @@ test.describe('pengumuman lewat wilayah status', () => {
 
     await filter.selectOption({ index: 1 })
     await expect(status).toContainText('cerita cocok')
-    const story = await page.locator('.picker-row select').inputValue()
+    const story = (await page.locator('#story-current').textContent()) ?? ''
 
     await filter.selectOption('')
-    await expect(page.locator('.picker-row select')).toHaveValue(story)
+    await expect(page.locator('#story-current')).toHaveText(story)
     await expect(status).toHaveText('70 dari 70 cerita cocok')
     await expect(status).not.toContainText('Menampilkan cerita')
   })

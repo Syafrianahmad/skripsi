@@ -1,4 +1,4 @@
-// Numbers below are copied verbatim from the thesis notebook / docs/design/Hasil.dc.html.
+// Numbers below are copied verbatim from the thesis notebook.
 // Do not round or "fix" them; report discrepancies instead.
 import docs from './docs.json'
 import type { Doc, ModelId } from './types.ts'

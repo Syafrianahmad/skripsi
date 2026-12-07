@@ -3,12 +3,13 @@ import { useLang } from '../i18n/useLang.ts'
 import { formatDec } from '../lib/format.ts'
 import { MODEL_COLOR, MODEL_LABEL } from './models.ts'
 
-type Props = { model: ModelId; rl: number; parts: readonly Part[]; primary?: boolean }
+/** `off`: not the selected tab, hidden below 768px only. */
+type Props = { model: ModelId; rl: number; parts: readonly Part[]; primary?: boolean; off?: boolean }
 
-export function ModelCard({ model, rl, parts, primary = false }: Props) {
+export function ModelCard({ model, rl, parts, primary = false, off = false }: Props) {
   const { lang, t } = useLang()
   return (
-    <article className={`model-card rv${primary ? ' is-primary' : ''}`}>
+    <article className={`model-card rv${primary ? ' is-primary' : ''}${off ? ' is-off' : ''}`}>
       <div className="model-row">
         <h3>{MODEL_LABEL[model]}</h3>
         <div className="bar" aria-hidden="true">

@@ -596,6 +596,22 @@ h1[tabindex='-1']:focus-visible {
   font-size: 26px;
 }
 
+.btn-hero {
+  min-height: 44px;
+  margin-top: 24px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #94a3b8;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .hero-card {
   flex: 1 1 400px;
   min-width: 0;
@@ -732,30 +748,164 @@ h1[tabindex='-1']:focus-visible {
 .picker {
   padding: 20px 28px;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
+  flex-direction: column;
+  gap: 12px;
   border-bottom: 1px solid var(--border-soft);
 }
 
-.picker-chips,
-.picker-row {
+.picker .picker-label {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: 560px;
+}
+
+.search-box > svg {
+  position: absolute;
+  top: 15px;
+  left: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* border is --muted: 3:1 or better against the card in both themes (WCAG 1.4.11) */
+.search-box input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px 0 40px;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  text-overflow: ellipsis;
+}
+
+.search-box input::placeholder {
+  color: var(--muted);
+}
+
+.search-box input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.search-box ul,
+.story-empty:not(:empty) {
+  position: absolute;
+  z-index: 5;
+  inset: calc(100% + 4px) 0 auto;
+  margin: 0;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 12px 28px -12px rgba(19, 41, 75, 0.4);
+}
+
+.search-box ul {
+  max-height: 280px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.search-box li {
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+/* the highlighted option: tint plus a bar, so it does not rest on the tint alone */
+.search-box li[aria-selected='true'] {
+  background: var(--sel);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+@media (hover: hover) {
+  .search-box li:hover {
+    background: var(--sel);
+  }
+}
+
+.story-empty {
+  margin: 0;
+}
+
+.story-empty:not(:empty) {
+  padding: 12px;
+  font-size: 15px;
+}
+
+.btn-dashed.shuffle-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+}
+
+/* examples on the left, filter on the right; the filter drops below when there is no room */
+.picker-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.picker-chips {
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 6px;
 }
 
-/* beside the chips when there is room, otherwise on its own line */
-.picker-row {
-  flex: 1 1 320px;
-}
-
-.picker-label {
+.examples-label {
   margin-right: 4px;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.picker-filter {
+  max-width: 100%;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.picker-filter label {
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.picker-filter .picker-select {
+  flex: 0 1 180px;
+  width: 180px;
+  text-overflow: ellipsis;
 }
 
 .chip {
@@ -774,6 +924,13 @@ h1[tabindex='-1']:focus-visible {
   transition:
     background-color 150ms ease-out,
     border-color 150ms ease-out;
+}
+
+/* compact enough that five examples and the filter share one row at 1200px */
+.picker .chip {
+  padding: 4px 6px 4px 12px;
+  gap: 6px;
+  font-size: 13px;
 }
 
 .chip > span[lang] {
@@ -833,16 +990,6 @@ h1[tabindex='-1']:focus-visible {
 .btn-dashed:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.picker-other {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
 }
 
 /* border is --muted (>= 3:1 on both surfaces, WCAG 1.4.11); --border was 1.5:1 on white */
@@ -1075,6 +1222,79 @@ mark.diff {
   color: inherit;
 }
 
+.story-title {
+  margin: 0 0 6px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.compare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.compare-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.model-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* tabs exist for phones only; from 768 the three cards are side by side with no tabs */
+.model-tabs {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .model-tabs {
+    display: block;
+  }
+
+  .model-tabs p {
+    margin: 0 0 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .model-tabs .tabs {
+    width: 100%;
+  }
+
+  .model-tabs .tab {
+    padding: 8px 8px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .model-tabs .score {
+    min-width: 0;
+    text-align: center;
+  }
+
+  .model-tabs .bar {
+    flex: none;
+    display: block;
+    margin-top: 4px;
+    height: 4px;
+  }
+
+  .model-tabs .bar-fill {
+    display: block;
+  }
+
+  .model-card.is-off {
+    display: none;
+  }
+}
+
 .legend {
   margin: 4px 0 0;
   font-size: 13px;
@@ -1102,103 +1322,182 @@ mark.diff {
   gap: 24px;
 }
 
-.finding-grid {
-  display: grid;
-  /* four cards: the 400px minimum allows at most 2 columns inside the 1152px content box, so 1 or 2x2, never 3+1 */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
-  gap: 16px;
+.findings-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
 }
 
-.finding {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.matrix {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--surface);
-  transition: transform 150ms ease-out;
 }
 
-@media (hover: hover) {
-  .finding:hover {
-    transform: translateY(-3px);
-  }
+.matrix thead th {
+  padding: 12px 16px;
+  font-size: 13px;
+  text-align: left;
+  color: var(--muted);
+}
+
+.matrix thead th:not(:first-child) {
+  width: 17%;
+  text-align: center;
+}
+
+.matrix tbody :is(th, td) {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.matrix tbody th {
+  text-align: left;
+  font-weight: 400;
+  vertical-align: top;
 }
 
 .finding-key {
-  align-self: flex-start;
+  display: inline-block;
   padding: 2px 8px;
   border-radius: 6px;
   background: var(--border-soft);
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 14px;
   color: var(--ink-2);
+  overflow-wrap: anywhere;
 }
 
-.finding h3 {
-  margin: 0;
+.matrix h3 {
+  margin: 8px 0 4px;
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 18px;
 }
 
-.finding p {
+.matrix th p {
+  max-width: 62ch;
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   color: var(--muted);
 }
 
-.finding-stats {
-  margin-top: auto;
-  padding-top: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 20px;
+.matrix th .finding-meta {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+/* a soft tint per model; the column header and the card label name the model, so colour only helps scanning */
+.matrix td {
+  text-align: center;
   font-family: var(--font-mono);
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
-.finding-stats strong {
+.cell-murni { background: color-mix(in srgb, var(--series-murni) 10%, var(--surface)); }
+.cell-gtrans { background: color-mix(in srgb, var(--series-gtrans) 10%, var(--surface)); }
+.cell-hybrid { background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+
+.matrix td strong {
   font-size: 22px;
+  font-weight: 500;
+}
+
+.cell-model {
+  display: none;
+}
+
+.stat-link {
+  min-width: 44px;
+  min-height: 44px;
+  margin: 2px;
+  padding: 4px 12px;
+  display: inline-block;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--surface);
   color: var(--primary);
+  font: inherit;
+  cursor: pointer;
 }
 
-.finding-strong {
-  border-color: transparent;
-  background: #1e3a5f;
-  color: #fff;
+.stat-link strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.finding-strong .finding-key {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-}
-
-.finding-strong p,
-.finding-strong .finding-stats {
-  color: #e2e8f0;
-}
-
-.finding-strong .finding-stats strong {
-  color: var(--accent-soft);
-}
-
-/* on the fixed #1e3a5f card: hover text and ring use --accent-soft, 6.9:1 (text needs 4.5:1, ring 3:1) */
 @media (hover: hover) {
-  .finding-strong .stat-link:hover {
-    color: var(--accent-soft);
+  .stat-link:hover {
+    border-color: var(--primary);
+    background: var(--sel);
   }
 }
 
-.finding-strong :focus-visible,
-.finding-strong .stat-link:focus-visible {
-  outline-color: var(--accent-soft);
+.stat-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
-.finding-meta {
-  font-size: 13px;
-  color: #cbd5e1;
+/* phones: each row becomes a card with three labelled cells (flex, so no grid orphan) */
+@media (max-width: 767.98px) {
+  .matrix,
+  .matrix tbody {
+    display: block;
+    border: 0;
+    background: none;
+  }
+
+  /* kept for screen readers, taken out of sight */
+  .matrix thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .matrix tbody tr {
+    margin-bottom: 12px;
+    padding: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+
+  .matrix tbody th {
+    flex: 1 0 100%;
+    padding: 0 0 6px;
+    border: 0;
+  }
+
+  .matrix tbody td {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px 2px;
+    border: 0;
+    border-radius: 8px;
+  }
+
+  .cell-model {
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .stat-link {
+    max-width: 100%;
+    margin: 2px 0;
+    padding-inline: 4px;
+    font-size: 13px;
+  }
 }
 
 .baseline {
@@ -1233,34 +1532,89 @@ mark.diff {
 }
 
 /* Behind the scenes */
-.behind ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.behind-list {
   border-top: 2px solid var(--ink);
 }
 
-.behind li {
-  padding: 20px 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 32px;
+.behind-item {
   border-bottom: 1px solid var(--border);
 }
 
-.behind h3 {
+.behind-head {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.behind-head::-webkit-details-marker {
+  display: none;
+}
+
+.behind-head:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.behind-head h3 {
   flex: 0 0 200px;
   margin: 0;
   font-family: var(--font-display);
   font-size: 18px;
 }
 
-.behind li p {
-  flex: 1 1 420px;
+.behind-preview {
+  flex: 1;
   min-width: 0;
-  max-width: 70ch;
-  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
   color: var(--muted);
+}
+
+.behind-head svg {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted);
+  transition: transform 150ms ease-out;
+}
+
+.behind-item[open] svg {
+  transform: rotate(180deg);
+}
+
+.behind-item[open] .behind-preview {
+  visibility: hidden;
+}
+
+.behind-item > p {
+  max-width: 70ch;
+  margin: 0 0 0 224px;
+  padding-bottom: 20px;
+  color: var(--muted);
+}
+
+@media (max-width: 767.98px) {
+  .behind-head {
+    min-height: 48px;
+    gap: 12px;
+  }
+
+  .behind-head h3 {
+    flex: 1;
+  }
+
+  .behind-preview {
+    display: none;
+  }
+
+  .behind-item > p {
+    margin-left: 0;
+  }
 }
 
 .btn-outline {
@@ -1805,10 +2159,6 @@ mark.diff {
   font-family: var(--font-body);
 }
 
-.data-table .muted {
-  color: var(--muted);
-}
-
 .data-table tr.is-best {
   background: var(--bg);
 }
@@ -2022,40 +2372,6 @@ mark.diff {
   }
 }
 
-.stat-link {
-  min-height: 44px;
-  padding: 0 2px;
-  display: inline-flex;
-  align-items: center;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .stat-link:hover {
-    color: var(--primary);
-    text-decoration-style: solid;
-  }
-}
-
-.stat-link:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 0;
-  border-radius: 4px;
-}
-
-.findings-hint {
-  margin: 0 0 16px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
 /* Text wrapping and figures */
 .masthead h1,
 .section-title,
@@ -2066,8 +2382,8 @@ mark.diff {
 
 .hero-sub,
 .excerpt,
-.finding p,
-.behind li p,
+.matrix th p,
+.behind-item > p,
 .side-card.is-muted p {
   text-wrap: pretty;
 }
@@ -2092,6 +2408,7 @@ mark.diff {
 
   /* these two sit on the dark masthead and hero card in both themes */
   .btn-ghost:hover,
+  .btn-hero:hover,
   .icon-btn:hover {
     background: rgba(255, 255, 255, 0.1);
   }
@@ -2099,7 +2416,9 @@ mark.diff {
 
 .btn-dashed:not(:disabled):active,
 .btn-ghost:active,
+.btn-hero:active,
 .btn-outline:active,
+.stat-link:active,
 .chip:active,
 .segmented button:active,
 .tab:active {

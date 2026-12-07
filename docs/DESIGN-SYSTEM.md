@@ -1,6 +1,6 @@
 # Design System
 
-Sumber kebenaran visual: `docs/design/*.dc.html`. Dokumen ini merangkum token dan aturan supaya kode tidak menebak.
+Dokumen ini merangkum token dan aturan supaya kode tidak menebak. Tampilan yang berlaku adalah kode di `src/` (`styles.css` dan komponen).
 
 **Dial (antislop):** ENERGY 2 / RHYTHM 3 / MOTION 2.
 **Motif identitas:** pola kawung halus (titik emas dan elips tipis) di pita biru atas, logo berupa ubin amber dengan huruf Ra navy, dan aksara Jawa "ꦫꦶꦁꦏꦼꦱꦤ꧀" (ringkesan) di hero. Satu aksen: amber.
@@ -69,20 +69,20 @@ Variabel CSS tidak bisa dipakai di kondisi `@media`, jadi nilainya ditulis liter
 
 | Kondisi `@media` | Dipakai untuk |
 |---|---|
-| `(max-width: 767.98px)` | header jadi dua baris di bawah 768px: baris 1 merek, bahasa, dan tema; baris 2 tiga tautan berbagi satu baris penuh (`.nav-links` menjadi `display: contents`). `.tool-body` satu kolom; `.tool-col-out` pindah ke bawah |
+| `(max-width: 767.98px)` | tab model muncul dan hanya satu kartu model tampil; baris tabel temuan jadi kartu; pratinjau akordeon disembunyikan; header jadi dua baris di bawah 768px: baris 1 merek, bahasa, dan tema; baris 2 tiga tautan berbagi satu baris penuh (`.nav-links` menjadi `display: contents`). `.tool-body` satu kolom; `.tool-col-out` pindah ke bawah |
 | `(max-width: 479.98px)` | padding `.chart-card`, `.side-card`, `.tool-col` 20px; `.picker` 16px 20px |
 | `(max-width: 379.98px)` | teks `.tab` 13px, padding tabel tab grafik dirapatkan, baris Pengaturan jadi label di atas nilai (selain aturan header yang sudah ada) |
 | `(max-width: 359.98px)` | header di 320px: padding samping 16px, merek 14px, logo 26px |
 | `(min-width: 480px)` | `.score-cards` 2 kolom; `.heat-summary` 3 kolom (di bawah itu 1, tidak pernah 2) |
 | `(min-width: 768px)` | `.hero-stats` 4 kolom (di bawah itu 2x2); `.config-groups` 2 kolom (2x2) |
 | `(min-width: 1280px)` | `.score-cards` 4 kolom |
-| `(hover: hover)` | efek hover (chip, `.picker-select`, `.finding`, `.score-card`, tautan nav, baris tabel, `.stat-link`) hanya untuk pointer |
+| `(hover: hover)` | efek hover (chip, `.picker-select`, pilihan di kotak cari, `.score-card`, tautan nav, baris tabel, `.stat-link`) hanya untuk pointer |
 | `(forced-colors: active)` | tab terpilih memakai `Highlight`; chip, segmented, dan tombol bahasa terpilih mendapat outline; bar memakai outline |
 | `(prefers-reduced-motion: reduce)` | matikan semua animasi dan transisi |
 
 Aturan header mobile: di bawah 768px header dua baris (lihat tabel). Tinggi header diukur sekitar 105 px pada semua lebar di bawah 768px (ukuran audit, belum diukur ulang di dokumen ini). E2E menjaga batas 120 px untuk lebar 767 px ke bawah (`e2e/responsive.e2e.ts`, konstanta `HEADER_MAX`).
 
-Tanpa breakpoint: halaman Hasil satu kolom penuh. Tata letak lain memakai `auto-fit` + `minmax` (misal `.finding-grid`, min 400px). Grafik punya lebar minimum di dalam `.chart-scroll` yang bisa digulir: 680px untuk kurva (viewBox 680), 640px untuk grafik latihan (viewBox 640). Peta panas sebaran punya `min-width: 560px` di dalam `.table-wrap`. Di bawah lebar itu isi tidak mengecil, cukup digulir.
+Tanpa breakpoint: halaman Hasil satu kolom penuh. Tabel temuan menjadi kartu di bawah 768px (CSS saja, satu DOM). Grafik punya lebar minimum di dalam `.chart-scroll` yang bisa digulir: 680px untuk kurva (viewBox 680), 640px untuk grafik latihan (viewBox 640). Peta panas sebaran punya `min-width: 560px` di dalam `.table-wrap`. Di bawah lebar itu isi tidak mengecil, cukup digulir.
 
 ## Komponen
 
@@ -90,12 +90,16 @@ Tanpa breakpoint: halaman Hasil satu kolom penuh. Tata letak lain memakai `auto-
 |---|---|
 | Header/nav | tautan hanya ke halaman/bagian yang ada; item aktif latar putih 12%; sakelar ID/EN `aria-pressed`; tombol tema ber-`aria-label` sesuai bahasa aktif (`t.nav.themeToLight` / `themeToDark`) |
 | Skip link | `<button class="skip-link">` pertama di urutan tab; memfokus `<main id="main" tabIndex={-1}>`. Jangan `href="#main"`, itu merusak hash route |
-| Chip cerita | `<input type="radio">` sr-only di dalam `label.chip`, semua di satu `role="radiogroup"` yang hanya berisi chip (select dan tombol di luar); tag best/mid/worst berwarna lembut (hijau, indigo, merah) lewat `light-dark()`, kontras teks >= 4,5:1 di kedua tema, dengan teks, bukan warna saja |
+| Pemilih cerita (`StoryPicker`) | judul, kotak cari 48px + tombol acak 44x44, baris CONTOH, filter di kanan (turun bila sempit). Kotak cari (`StorySearch`): `combobox` + `listbox`, panah, Enter, Escape; daftar mengikuti filter; tanpa hasil ada pesan di wilayah `aria-live`. Cerita aktif: judul di atas cuplikan dan `#story-current` |
+| Pil contoh | `<input type="radio">` sr-only di dalam `label.chip`, semua di satu `role="radiogroup"`; tag best/mid/worst berwarna lembut (hijau, indigo, merah) lewat `light-dark()`, kontras teks >= 4,5:1 di kedua tema, selalu dengan teks, bukan warna saja |
 | Tombol aksi | `.btn-dashed` (nama kelas lama) bergaris **utuh** `1px solid var(--muted)`; garis putus-putus hanya untuk baseline Lead-2. Hover lembut hanya di perangkat berpointer, tekan `scale(0.97)`, nonaktif `opacity: 0.5`. Salin tautan yang gagal juga tampil sebagai teks (`.copy-note`) |
-| Kartu model | urutan Hybrid, GTrans, Murni; kartu Hybrid border 2px `--primary`; bar skor `scaleX` dengan transisi `transform` 300 ms; skor dua desimal |
+| Kartu model | urutan Hybrid, GTrans, Murni; kartu Hybrid border 2px `--primary`; bar skor `scaleX` dengan transisi `transform` 300 ms; skor dua desimal. Dari 768px ketiganya tampil bersamaan; di bawahnya `TabList` (nama, skor, bar mini) memilih satu, dan peran `tabpanel` hanya dipasang saat tab tampil |
+| Toggle kata beda | label tampil "Sorot kata yang beda dari" + `.segmented` `aria-pressed` Referensi / Model lain |
+| CTA hero (`.btn-hero`) | tombol sekunder bergaris di bawah statistik; menggulir dan memfokus `#alat` tanpa mengubah hash |
 | Hero | kalimat yang dibuang dalam `<del class="cut">` (dicoret, opacity 0.6, animasi `dim` mati saat reduced motion); kalimat yang dipertahankan disorot `.keep`; tiap `<del>` diawali penanda sr-only "(dibuang)" / "(dropped)" |
 | Sorotan beda-referensi | `--hl-bg` + garis bawah `--hl-line` 2px; sr-only `(beda)` di setiap sorotan; legenda di bawah kolom |
-| Kartu temuan | variasi isi (token monospace, angka besar); satu kartu biru solid untuk temuan terpenting |
+| Tabel temuan | satu `<table>` temuan x model (`caption` sr-only, peran ditulis eksplisit karena `display` berubah di ponsel). Tint sel per model `color-mix()` 10%; angka yang bisa diklik berupa `.stat-link` bergaris, >= 44x44, nama aksesibel diawali angka lalu model dan temuan; sel kosong "–" + sr-only "tidak ada" |
+| Di balik layar | 5 `<details name="behind">` tanpa nomor, item pertama terbuka; pratinjau satu kalimat `aria-hidden`; chevron berputar; summary >= 48px (56px desktop) |
 | Kartu baseline | border putus-putus, latar `--surface-2`, label "tanpa model" |
 | Tab (`TabList.tsx`) | `role="tablist"` bernama, thumb geser selebar `1 / --tab-count` (2 atau 3 tab), garis bawah 3px `--primary` pada tab terpilih; panah kiri/kanan, Home, End berpindah dan memindah fokus (`nextTab` di `src/lib/chart.ts`). Tab terpilih `tabIndex={0}`, lainnya `-1`. Tabpanel tidak fokus-able, kecuali Pengaturan yang tidak punya isi fokus-able |
 | Kartu pertama Hasil | satu kartu penuh, tab Grafik, Tabel (3 skenario + baris lead-2), Pengaturan (4 grup: Data, Model, Pelatihan, Evaluasi). Catatan keterbatasan penuh tepat di bawahnya; masthead menyebut baseline masih unggul |
@@ -116,7 +120,7 @@ Tanpa breakpoint: halaman Hasil satu kolom penuh. Tata letak lain memakai `auto-
 ## Aksesibilitas
 
 - Kontras: teks normal >= 4.5:1, teks besar >= 3:1. Diuji di kedua tema lewat axe pada E2E; node yang axe tandai "incomplete" tidak dihitung gagal (lihat `TESTING.md`).
-- Fokus: `outline: 2px solid var(--focus); outline-offset: 2px` pada semua kontrol. Di band biru (`.masthead`) memakai `--accent` (#F59E0B); di kartu biru temuan memakai `--accent-soft` (#FBBF24). Skip link (`<button class="skip-link">`) berlatar `--accent-soft` dengan teks gelap 11,2:1, dan saat fokus mendapat outline putih 3px plus cincin gelap 5px (`box-shadow`). Pengecualian `outline: none`: `main` dan `section[tabindex='-1']` (target fokus programatik untuk seluruh wilayah). Jangan tambah pengecualian lain tanpa pengganti fokus.
+- Fokus: `outline: 2px solid var(--focus); outline-offset: 2px` pada semua kontrol. Di band biru (`.masthead`) memakai `--accent` (#F59E0B); Skip link (`<button class="skip-link">`) berlatar `--accent-soft` dengan teks gelap 11,2:1, dan saat fokus mendapat outline putih 3px plus cincin gelap 5px (`box-shadow`). Pengecualian `outline: none`: `main` dan `section[tabindex='-1']` (target fokus programatik untuk seluruh wilayah). Jangan tambah pengecualian lain tanpa pengganti fokus.
 - Area yang bisa digulir (`.chart-scroll`, `.table-wrap`) adalah tab stop dan punya cincin fokus sendiri.
 - Forced colors (`@media (forced-colors: active)`): chip terpilih, `segmented` aktif, dan tombol bahasa aktif mendapat `outline: 2px solid Highlight`; tab terpilih memakai bar `Highlight`; sel peta panas mendapat border `CanvasText` (sel 0 `GrayText`); `.bar-fill` memakai outline `CanvasText`. Diperiksa E2E lewat computed style `outline-style`, bukan dengan mode Windows High Contrast sungguhan.
 - Grafik di layar sempit: lebar minimum 680 px (640 px untuk grafik latihan) dan digulir di dalam kartu (`.chart-scroll`, `tabindex="0"`), supaya teks sumbu tetap terbaca.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LOSS_TICKS, nextTab, polyline, spreadLabels, xEpoch, xPairs, yLossLog, yScore } from './chart.ts'
 
-// Expected values are the hand-placed coordinates in docs/design/Hasil.dc.html.
+// Expected values are the hand-placed coordinates of the original design.
 describe('yScore', () => {
   it('maps 0 to the baseline and 1 to the top of the plot', () => {
     expect(yScore(0)).toBe(280)

@@ -35,7 +35,7 @@ Prinsip: kode sekecil yang berfungsi, mengikuti yang sudah ada. Boring over clev
 | Handler | `onX` untuk prop, `handleX` untuk implementasi. Helper kecil di dalam modul boleh tanpa prefiks (`jumpIfCurrentHash` di `Header.tsx`) |
 | Kunci i18n | `camelCase`, dikelompokkan (`t.nav.results`), id dan en selalu berpasangan |
 
-Pisah menurut tanggung jawab, bukan lapisan teknis. Hindari file TS/TSX > 250 baris; pecah bila sulit dibaca. Yang terbesar saat ini `Summarizer.tsx` (sekitar 234 baris), lalu kamus `id.ts` dan `en.ts` (sekitar 230 dan 226 baris). `src/styles.css` tetap satu berkas (lihat CSS).
+Pisah menurut tanggung jawab, bukan lapisan teknis. Hindari file TS/TSX > 250 baris; pecah bila sulit dibaca. Yang terbesar saat ini kamus `id.ts` dan `en.ts`; komponen terbesar `Summarizer.tsx` dan `TrainingChart.tsx` (sekitar 145 baris). `src/styles.css` tetap satu berkas (lihat CSS).
 
 ## CSS
 
@@ -74,4 +74,4 @@ Tanpa komentar generik ("// fungsi untuk ..."), tanpa kode mati yang dikomentari
 
 Format `<tipe>: <ringkasan huruf kecil>`; tipe `feat`, `fix`, `docs`, `chore`, `ci`, `test`, `refactor`. Satu perubahan logis per commit. **Tanpa `Co-Authored-By`.** Perintah git dijalankan Suiryu.
 
-Cabang: kerja di `develop`, rilis dengan merge ke `main`.
+Cabang: satu cabang fitur per perubahan, digabung ke `main` lewat pull request.

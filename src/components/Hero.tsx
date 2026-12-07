@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BASELINE, CONFIG, getDoc, NGRAM_NEW, SCENARIO_BY_ID } from '../data/results.ts'
 import { useLang } from '../i18n/useLang.ts'
 import { formatDec } from '../lib/format.ts'
+import { goToSection } from '../lib/route.ts'
 import { countWords, splitSentences } from '../lib/words.ts'
 
 const HERO_DOC = getDoc(68)
@@ -64,6 +65,12 @@ export function Hero() {
             </div>
           ))}
         </dl>
+        <button type="button" className="btn-hero rv" style={{ animationDelay: '450ms' }} onClick={() => goToSection('alat')}>
+          {t.hero.tryDemo}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 5v14M6 13l6 6 6-6" />
+          </svg>
+        </button>
       </div>
 
       <figure className="hero-card rv" style={{ animationDelay: '300ms' }} aria-labelledby="hero-caption">
