@@ -83,11 +83,11 @@ Note:
 * Accessibility, contrast, performance, and security audit done (self-hosted fonts, strict Content-Security-Policy, no third-party requests)
 * Unit tests passing (`npm run test`)
 * Live on GitHub Pages, deployed automatically on every push to `main` (dependency audit, lint, and unit tests must pass first)
-* CI runs on every pull request and push to `develop` or `main`: dependency audit, lint, unit tests, build, CSP check, size budget, and Playwright end-to-end tests
+* CI runs on every pull request and every push to `main`: dependency audit, lint, unit tests, build, CSP check, size budget, and Playwright end-to-end tests
 
 ## Running Locally
 
-Requires Node.js 22 or newer (22.12+ is enforced by `engines`). `.nvmrc` pins 22, the version CI uses. With [fnm](https://github.com/Schniz/fnm), run `fnm install` and then `fnm use` in the project folder to pick it up. From the project folder:
+Requires Node.js 22 or newer (`engines` in `package.json` asks for 22.12+; npm only warns on an older version). `.nvmrc` pins 22, the version CI uses. With [fnm](https://github.com/Schniz/fnm), run `fnm install` and then `fnm use` in the project folder to pick it up. From the project folder:
 
 ```bash
 npm ci

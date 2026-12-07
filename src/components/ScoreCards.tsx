@@ -1,9 +1,9 @@
-import { BASELINE, SCENARIOS } from '../data/results.ts'
+import { BASELINE, SCENARIO_BY_ID, SCENARIOS } from '../data/results.ts'
 import { useLang } from '../i18n/useLang.ts'
 import { formatDec, formatInt, gainPercent } from '../lib/format.ts'
 import { MODEL_LABEL } from './models.ts'
 
-const murniScore = SCENARIOS.find((s) => s.id === 'murni')!.rougeL
+const murniScore = SCENARIO_BY_ID.murni.rougeL
 
 export function ScoreCards() {
   const { lang, t } = useLang()

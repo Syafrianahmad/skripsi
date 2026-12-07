@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { BASELINE, CONFIG, DOCS, NGRAM_NEW, SCENARIOS } from '../data/results.ts'
+import { BASELINE, CONFIG, getDoc, NGRAM_NEW, SCENARIO_BY_ID } from '../data/results.ts'
 import { useLang } from '../i18n/useLang.ts'
 import { formatDec } from '../lib/format.ts'
 import { countWords, splitSentences } from '../lib/words.ts'
 
-const HERO_DOC = DOCS.find((d) => d.id === 68)!
+const HERO_DOC = getDoc(68)
 const SENTENCES = splitSentences(HERO_DOC.excerpt)
 const KEPT = splitSentences(HERO_DOC.ref).length
 const WORDS_BEFORE = countWords(HERO_DOC.excerpt)
@@ -13,7 +13,7 @@ const WORDS_AFTER = countWords(HERO_DOC.ref)
 // "ringkesan" in Javanese script, one glyph cluster per reveal step
 const AKSARA = ['ꦫꦶꦁ', 'ꦏꦼ', 'ꦱ', 'ꦤ꧀']
 
-const hybridScore = SCENARIOS.find((s) => s.id === 'hybrid')!.rougeL
+const hybridScore = SCENARIO_BY_ID.hybrid.rougeL
 
 function ReplayIcon() {
   return (
@@ -83,6 +83,9 @@ export function Hero() {
                   <span className="keep">{s}</span>
                 ) : (
                   <del className="cut" style={{ animationDelay: `${400 + (i - KEPT) * 100}ms` }}>
+                    <span className="sr-only" lang={lang}>
+                      {t.hero.cutMarker}{' '}
+                    </span>
                     {s}
                   </del>
                 )}{' '}
@@ -90,14 +93,14 @@ export function Hero() {
             ))}
           </p>
           <div className="hero-card-foot">
-            <div className="rv" style={{ animationDelay: '1000ms' }}>
+            <div className="rv" style={{ animationDelay: '350ms' }}>
               <span className="hero-shrink">
                 {WORDS_BEFORE} → {WORDS_AFTER}
               </span>{' '}
               {t.hero.words}
             </div>
-            <div className="rv" style={{ animationDelay: '1100ms' }}>
-              {t.hero.note}
+            <div className="rv" style={{ animationDelay: '400ms' }}>
+              {t.hero.note(formatDec(HERO_DOC.out.hybrid.rl, lang, 1))}
             </div>
           </div>
         </div>

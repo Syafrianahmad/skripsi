@@ -28,7 +28,8 @@ export const en: Dict = {
     caption: (docId, sentences, total) => `Best example of ${total}: #${docId}, ${sentences} sentences`,
     replay: 'Replay',
     words: 'words',
-    note: 'Real Hybrid model output, ROUGE-L 1.0.',
+    cutMarker: '(dropped)',
+    note: (score: string) => `Lead-2 reference. Hybrid produces the same two sentences (differing in quote mark and casing), ROUGE-L ${score}.`,
   },
   demo: {
     sectionLabel: 'Summarizer',

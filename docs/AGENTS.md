@@ -36,7 +36,7 @@ npm run preview    # uji bundle produksi
 2. **Jangan ubah angka.** Skor, kurva, dan n-gram di `src/data/` berasal dari notebook; salin verbatim. Bila tampak salah, laporkan, jangan "perbaiki".
 3. **Narasi jujur.** Jangan menutupi bahwa baseline lead-2 (0,867) > Hybrid (0,7976) di UI Indonesia. Jangan menambah klaim, statistik, atau testimoni tanpa sumber.
 4. **Privasi:** tanpa NIM, tahun lulus, atau data pribadi lain.
-5. **Tanpa dependensi runtime baru.** Dev dependency hanya dengan persetujuan. Yang sudah disetujui pemilik (2026-10-14): `vitest`, `@playwright/test` (1.64.0), `@axe-core/playwright` (4.13.0), dipasang dengan versi persis. Tanpa jsdom atau Testing Library.
+5. **Tanpa dependensi runtime baru.** Dev dependency hanya dengan persetujuan. Yang sudah disetujui pemilik (2026-10-14): `vitest`, `@playwright/test`, `@axe-core/playwright`, dipasang dengan versi persis. Tanpa jsdom atau Testing Library.
 6. **Teks UI hanya di `src/i18n/`** (ID dan EN selalu berpasangan, tipe `Dict` memaksa kuncinya sama). Tanpa em dash di teks.
 7. **Bahasa kerja:** Indonesia untuk percakapan dan dokumen; kode dan identifier Inggris; commit boleh Indonesia.
 8. Sebelum memakai satu bagian desain, cek `docs/design/*.dc.html` dan `DESIGN-SYSTEM.md`. Kontras dan fokus keyboard tidak boleh turun.

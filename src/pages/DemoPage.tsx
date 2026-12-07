@@ -4,13 +4,13 @@ import { Findings } from '../components/Findings.tsx'
 import { Hero } from '../components/Hero.tsx'
 import { Masthead } from '../components/Masthead.tsx'
 import { Summarizer } from '../components/Summarizer.tsx'
-import { DOCS, FEATURED_IDS } from '../data/results.ts'
+import { DOC_BY_ID, FEATURED_IDS } from '../data/results.ts'
 import { useLang } from '../i18n/useLang.ts'
 import { type FilterKey, storyIds } from '../lib/findings.ts'
 import { goToSection, linkedStory, shortStoryId } from '../lib/route.ts'
 import { nextStoryId } from '../lib/shuffle.ts'
 
-const isKnown = (id: number) => DOCS.some((d) => d.id === id)
+const isKnown = (id: number) => DOC_BY_ID.has(id)
 
 /** A shared link (`#/demo#story=N`) opens that story; anything else starts at the first featured one. */
 function startingId(story: number | undefined): number {

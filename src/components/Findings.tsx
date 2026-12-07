@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react'
-import { BASELINE, CONFIG, DOCS, FINDINGS, NGRAM_NEW, SCENARIOS } from '../data/results.ts'
+import { BASELINE, CONFIG, FINDINGS, getDoc, NGRAM_NEW, SCENARIO_BY_ID } from '../data/results.ts'
 import { useLang } from '../i18n/useLang.ts'
 import { outputText } from '../lib/compare.ts'
 import type { FilterKey } from '../lib/findings.ts'
 import { formatDec } from '../lib/format.ts'
 import { MODEL_LABEL } from './models.ts'
 
-const hybridScore = SCENARIOS.find((s) => s.id === 'hybrid')!.rougeL
+const hybridScore = SCENARIO_BY_ID.hybrid.rougeL
 // first three words of the real Hybrid output for story #69
-const AKU_OPENING = outputText(DOCS.find((d) => d.id === 69)!.out.hybrid.parts).split(/\s+/).slice(0, 3).join(' ')
+const AKU_OPENING = outputText(getDoc(69).out.hybrid.parts).split(/\s+/).slice(0, 3).join(' ')
 
 type Props = { onShow: (filter: FilterKey) => void }
 

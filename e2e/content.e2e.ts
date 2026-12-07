@@ -25,7 +25,19 @@ test('sorotan: mark di kartu model punya penanda sr-only, del.cut ada di hero', 
   for (const mark of await marks.all()) {
     await expect(mark.locator('.sr-only')).toHaveCount(1)
   }
-  expect(await page.locator('.hero del.cut').count()).toBeGreaterThan(0)
+  const cuts = page.locator('.hero del.cut')
+  expect(await cuts.count()).toBeGreaterThan(0)
+  // <del> is not announced by most screen readers, so each dropped sentence says it is dropped
+  for (const cut of await cuts.all()) {
+    await expect(cut.locator('.sr-only')).toHaveText('(dropped)')
+  }
+})
+
+test('reduced motion: tombol putar ulang hero disembunyikan karena tidak ada yang diputar', async ({ page }) => {
+  await page.goto('#/')
+  await expect(page.locator('.hero-card .btn-ghost')).toBeHidden()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(page.locator('.hero-card .btn-ghost')).toBeVisible()
 })
 
 test.describe('grafik', () => {

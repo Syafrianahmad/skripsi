@@ -5,6 +5,15 @@ import type { Doc, ModelId } from './types.ts'
 
 export const DOCS = docs as Doc[]
 
+export const DOC_BY_ID: ReadonlyMap<number, Doc> = new Map(DOCS.map((d) => [d.id, d]))
+
+/** The test document with this id. Throws for an id that is not in the set; check DOC_BY_ID first for outside input. */
+export function getDoc(id: number): Doc {
+  const doc = DOC_BY_ID.get(id)
+  if (!doc) throw new Error(`unknown document id: ${id}`)
+  return doc
+}
+
 /** Where the stories come from. The uploader states no license ("Unknown" on Kaggle), so credit it and show excerpts only. */
 export const DATASET = {
   name: 'GPT2 Javanese Dataset',
@@ -31,6 +40,8 @@ export const SCENARIOS: readonly Scenario[] = [
   { id: 'gtrans', pairs: 1000, rouge1: 0.6457, rouge2: 0.6188, rougeL: 0.6437, deltaFromMurni: 0.2459 },
   { id: 'hybrid', pairs: 1633, rouge1: 0.8029, rouge2: 0.7745, rougeL: 0.7976, deltaFromMurni: 0.3998 },
 ]
+
+export const SCENARIO_BY_ID = Object.fromEntries(SCENARIOS.map((s) => [s.id, s])) as Readonly<Record<ModelId, Scenario>>
 
 /** Lead-2 (first two sentences), no model. Beats every model on its own proxy reference. */
 export const BASELINE = { rougeL: 0.867, deltaFromMurni: 0.4692 }
