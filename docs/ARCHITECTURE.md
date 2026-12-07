@@ -28,7 +28,7 @@ src/
                             format, findings, storage, export, compare, distribution
   components/               Header, Masthead, Footer, Hero, Summarizer, ModelCard, Findings, CaseSteps,
                             ScoreCards, TrainingChart, CurveChart, DistributionChart, ChartAxes, ChartTable,
-                            NgramTable, ScenarioTable, ConfigList, models.ts
+                            NgramTable, ScenarioTable, ConfigList, TabList, HeatCell, models.ts
   pages/                    DemoPage, ResultsPage
 csp.ts                      meta CSP dan inline CSS saat build (dipakai vite.config.ts)
 *.test.ts (root)            security.test.ts (pindai sumber), csp.test.ts, dist.test.ts (setelah build)
@@ -50,7 +50,7 @@ notebook (Colab) --salin verbatim--> src/data/{docs.json,results.ts}
 ```
 
 - Komponen menerima data lewat import langsung; tidak ada fetch, jadi tidak ada state loading/error jaringan.
-- State UI: cerita terpilih dan filter (`DemoPage`), mode bandingkan dan pesan status (`Summarizer`), tab kurva (`CurveChart`), pemutaran ulang hero, bahasa, tema.
+- State UI: cerita terpilih dan filter (`DemoPage`), mode bandingkan dan pesan status (`Summarizer`), tab kartu hasil latih (`TrainingChart`), metrik dan tab kurva (`CurveChart`), pemutaran ulang hero, bahasa, tema.
 - Logika yang bisa salah ada di `src/lib/` sebagai fungsi murni dan dites; hook hanya membungkusnya dengan efek.
 
 ## Keputusan penting
@@ -65,13 +65,13 @@ notebook (Colab) --salin verbatim--> src/data/{docs.json,results.ts}
 | Teks keluaran model dirender sebagai teks | berisi `<extra_id_0>`; React meng-escape | tidak pernah `dangerouslySetInnerHTML` |
 | Font di-host sendiri (`src/fonts/`) | tanpa pihak ketiga, CSS tidak lagi diblokir origin lain, CSP bisa ketat | subset latin saja; Noto Sans Javanese di-subset (pyftsubset) ke glyph yang dipakai, 67 KB → 2,1 KB; lisensi OFL ikut di repo |
 | CSP lewat `<meta>` saat build (`csp.ts`) | GitHub Pages tidak bisa mengirim header | skrip dan gaya inline di-hash (otomatis), `assetsInlineLimit: 0` |
-| CSS di-inline ke HTML saat build (`inlineCss`) | menghapus permintaan CSS yang memblokir render (PageSpeed mobile) | CSS tidak lagi di-cache terpisah; ukuran gzip `index.html` (termasuk CSS) tercetak sebagai info di `npm run size` |
+| CSS di-inline ke HTML saat build (`inlineCss`) | menghapus permintaan CSS yang memblokir render (PageSpeed mobile) | CSS tidak lagi di-cache terpisah; ukuran gzip `index.html` (termasuk CSS) dibatasi 10 KB oleh `npm run size` |
 | Fokus pindah ke `<h1>`/bagian tujuan saat navigasi | pembaca layar tahu halamannya berganti | target diberi `tabIndex={-1}` |
 | Lompat ke bagian lewat `goToSection` (`src/lib/route.ts`); skip link berupa `<button>` | link ke hash yang sama tidak memicu `hashchange`, jadi Header memanggil `goToSection`; `href="#main"` dilarang karena merusak hash route | `goToSection` hanya menggulir dan memfokus, tidak mengubah hash |
 | Cerita acak lewat `nextStoryId` (`src/lib/shuffle.ts`), fungsi murni | tanpa filter tidak pernah memilih cerita featured; dengan filter featured boleh | rng disuntikkan supaya dites |
 | Angka lewat `formatDec` / `gainPercent` (`src/lib/format.ts`) | UI `id` memakai koma desimal dan titik ribuan; `en` titik desimal | titik tetap di export CSV/JSON dan koordinat SVG; `toFixed` dilarang di `components/` dan `pages/` |
-| Setiap grafik punya `details.chart-data` berisi `ChartTable` | pembaca layar dan keyboard dapat angka tanpa membaca SVG | tabel ada di kartu grafik yang sama |
-| Pembeda seri non-warna: pola garis (`MODEL_DASH`), bentuk penanda (`MODEL_SHAPE`), `<pattern>` berprefiks per grafik (`dist-pat-`) | warna saja tidak cukup untuk pembeda | id pattern unik per grafik |
+| Setiap grafik SVG punya tab Tabel berisi `ChartTable`; sebaran ROUGE-L langsung berupa tabel peta panas | pembaca layar dan keyboard dapat angka tanpa membaca SVG | tab memakai satu komponen `TabList` + `nextTab`; pilihan tab tidak disimpan di URL |
+| Pembeda seri non-warna: pola garis (`MODEL_DASH`) dan bentuk penanda (`MODEL_SHAPE`) | warna saja tidak cukup untuk pembeda | peta panas selalu mencetak angkanya |
 | `DemoPage` menerima `story` dari route (`App.tsx` tanpa `key`); tautan cerita yang berbeda dari route sebelumnya mengubah pilihan. `Summarizer` diberi `key={sel.gen}` | cerita dari hash tampil di Demo tanpa remount seluruh halaman; `gen` naik hanya saat tautan cerita baru | filter dan mode bandingkan reset hanya saat tautan cerita baru, bukan saat ganti bahasa atau tema |
 
 Aturan route: hash hanya diubah lewat `location.hash` (tautan `<a href>` atau assignment), jangan `history.replaceState` atau `pushState`. Alasan: route punya satu sumber kebenaran. `replaceState` tidak memicu `hashchange`, sehingga `useRoute` tidak melihat hash baru. `goToSection` hanya menggulir dan memfokus. Dijaga oleh `security.test.ts`.

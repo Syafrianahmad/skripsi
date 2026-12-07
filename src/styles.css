@@ -67,6 +67,8 @@
      Hybrid (--primary) is told apart by solid line and triangle marker, see models.ts. */
   --series-murni: light-dark(#ea580c, #fed7aa);
   --series-gtrans: light-dark(#3b0764, #8250f2);
+  /* heatmap cells mix this into --surface */
+  --heat: light-dark(#1e3a5f, #2563eb);
 
   /* fixed across themes */
   --hero: #13294b;
@@ -552,6 +554,13 @@ h1[tabindex='-1']:focus-visible {
   max-width: 52ch;
   color: #cbd5e1;
   font-size: 18px;
+}
+
+.hero-note {
+  margin: 12px 0 0;
+  max-width: 60ch;
+  color: #cbd5e1;
+  font-size: 14px;
 }
 
 .hero-stats {
@@ -1393,26 +1402,6 @@ mark.diff {
   color: var(--ink-2);
 }
 
-.results-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 24px;
-}
-
-/* 698px = training chart 640 + card padding 2x28 + border 2: no scroll. Row fits side by side from 1072px viewport, stacks below */
-.chart-main {
-  flex: 999 1 700px;
-}
-
-.results-aside {
-  flex: 1 1 300px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 .chart-card {
   min-width: 0;
   margin: 0;
@@ -1490,21 +1479,19 @@ mark.diff {
   fill: var(--ink);
 }
 
-.chart-muted {
-  fill: var(--muted);
-}
-
 .chart-card p.chart-note {
   margin: 0;
   font-size: 13px;
 }
 
+/* --tab-count comes from TabList */
 .tabs {
   position: relative;
-  min-width: min(260px, 100%);
+  align-self: flex-start;
+  width: min(100%, calc(var(--tab-count) * 130px));
   padding: 4px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--tab-count), minmax(0, 1fr));
   border-radius: 10px;
   background: var(--sel);
 }
@@ -1513,7 +1500,7 @@ mark.diff {
   position: absolute;
   top: 4px;
   left: 4px;
-  width: calc((100% - 8px) / 2);
+  width: calc((100% - 8px) / var(--tab-count));
   height: calc(100% - 8px);
   border-radius: 7px;
   background: var(--surface);
@@ -1523,7 +1510,9 @@ mark.diff {
 
 .tab {
   position: relative;
+  min-width: 0;
   min-height: 44px;
+  padding: 0 2px;
   border: 0;
   border-radius: 7px;
   background: transparent;
@@ -1547,6 +1536,14 @@ mark.diff {
 
 .tab[aria-selected='true']::after {
   background: var(--primary);
+}
+
+/* at 320px each of the three tabs is 73px wide, too narrow for "Pengaturan" at 14px */
+@media (max-width: 379.98px) {
+  .tab {
+    font-size: 13px;
+    letter-spacing: -0.01em;
+  }
 }
 
 /* forced colors strip fills and box-shadows. The pick is a bar under the label (like .tab), not an outline,
@@ -1626,9 +1623,44 @@ mark.diff {
 }
 
 .side-card.is-muted p {
+  max-width: 70ch;
   margin: 0;
   font-size: 15px;
   color: var(--ink-2);
+}
+
+.tab-panel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tab-panel:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* four groups: one column on phones, 2x2 from 768 */
+.config-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px 40px;
+}
+
+@media (min-width: 768px) {
+  .config-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.config-group h3 {
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-soft);
+  font-family: var(--font-display);
+  font-size: 16px;
 }
 
 .config-list {
@@ -1653,6 +1685,14 @@ mark.diff {
   margin: 0;
   /* measured at 320px: "beam 4, no_repeat_ngram 3" overflowed its dd by 2px (scrollWidth 112 > 110) */
   overflow-wrap: anywhere;
+}
+
+/* narrowest phones: the value goes under its label, so "no_repeat_ngram" is not split mid-word */
+@media (max-width: 379.98px) {
+  .config-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
 }
 
 .mono {
@@ -1774,7 +1814,6 @@ mark.diff {
 }
 
 .data-table tr.is-best .strong {
-  color: var(--primary);
   font-weight: 500;
 }
 
@@ -1782,6 +1821,178 @@ mark.diff {
   border-top: 2px dashed var(--border);
   background: var(--surface-2);
   color: var(--ink-2);
+}
+
+/* the Table tab of a chart: few columns, so it fits a phone without scrolling */
+.data-table.compact {
+  min-width: 0;
+}
+
+.data-table.compact :is(th, td) {
+  padding: 9px 8px;
+}
+
+.data-table.compact :is(th, td):first-child {
+  padding-left: 16px;
+}
+
+.data-table.compact :is(th, td):last-child {
+  padding-right: 16px;
+}
+
+@media (max-width: 379.98px) {
+  .data-table.compact :is(th, td) {
+    padding-inline: 4px;
+  }
+
+  .data-table.compact :is(th, td):first-child {
+    padding-left: 8px;
+  }
+
+  .data-table.compact :is(th, td):last-child {
+    padding-right: 8px;
+  }
+}
+
+/* a header never breaks at its hyphen (ROUGE-L) */
+.data-table.compact thead th {
+  white-space: nowrap;
+}
+
+/* Heatmaps: the number is always printed, colour only repeats it */
+.heat {
+  background: color-mix(in srgb, var(--heat) var(--p), var(--surface));
+  color: light-dark(var(--ink), #f8fafc);
+}
+
+.heat.is-heat-dark {
+  color: #fff;
+}
+
+.heat-zero {
+  background: var(--sel);
+  color: var(--muted);
+}
+
+/* min-width keeps ten columns legible: the wrapper scrolls instead of shrinking the text */
+.heat-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+  text-align: center;
+}
+
+.heat-table :is(th, td) {
+  padding: 10px 2px;
+}
+
+.heat-table thead th {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.heat-table th[rowspan],
+.heat-table tbody th {
+  width: 84px;
+  padding-left: 12px;
+  text-align: left;
+}
+
+.heat-table th.heat-low {
+  border-bottom: 3px solid var(--hl-line);
+  background: var(--hl-bg);
+  color: var(--ink);
+}
+
+.heat-table td {
+  border: 2px solid var(--surface);
+  font-family: var(--font-mono);
+}
+
+.heat-summary {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  list-style: none;
+}
+
+/* three cards: one column or three, never two */
+@media (min-width: 480px) {
+  .heat-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.heat-summary li {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.heat-summary strong {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.model-dot {
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  display: inline-block;
+  border-radius: 2px;
+}
+
+.model-dot.is-baseline {
+  border: 1.5px dashed var(--muted);
+}
+
+.delta-chip {
+  padding: 2px 8px;
+  display: inline-block;
+  border-radius: 999px;
+}
+
+.delta-chip.is-gain {
+  background: light-dark(#dcfce7, rgba(34, 197, 94, 0.22));
+  color: light-dark(#166534, #86efac);
+}
+
+.delta-chip.is-zero {
+  background: var(--sel);
+  color: var(--muted);
+}
+
+.data-table td.heat {
+  border: 2px solid var(--surface);
+}
+
+.table-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* forced colors drop the fills: borders keep the grid readable */
+@media (forced-colors: active) {
+  .heat-table td,
+  .data-table td.heat {
+    border: 1px solid CanvasText;
+  }
+
+  .heat-table td.heat-zero {
+    border-color: GrayText;
+  }
 }
 
 /* Narrow screens: a chart never renders narrower than its viewBox (scale >= 1, so the 12px SVG text stays >= 12px)
@@ -1845,135 +2056,6 @@ mark.diff {
   font-size: 14px;
 }
 
-.dist-low {
-  fill: light-dark(#fef2f2, #2a1517);
-}
-
-.dist-legend {
-  margin: 8px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  list-style: none;
-  font-size: 14px;
-}
-
-.dist-legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* 12x12 <svg> holding a rect filled with the series pattern (see DistributionChart) */
-.dist-swatch {
-  flex: none;
-  width: 12px;
-  height: 12px;
-}
-
-/* Data table behind each chart. Scrolls sideways inside its own box on narrow screens. */
-details.chart-data {
-  position: relative;
-  min-width: 0;
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-2);
-}
-
-#curve-panel > .chart-data {
-  margin-top: 16px;
-}
-
-#curve-panel > .chart-note {
-  margin-top: 12px;
-}
-
-details.chart-data > summary {
-  min-height: 44px;
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--primary);
-  font-size: 14px;
-  font-weight: 700;
-  list-style: none;
-  cursor: pointer;
-}
-
-details.chart-data > summary::-webkit-details-marker {
-  display: none;
-}
-
-details.chart-data > summary::before {
-  content: '';
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(-45deg);
-}
-
-details.chart-data[open] > summary::before {
-  transform: rotate(45deg);
-}
-
-/* inside the box: the details element clips (overflow) anything drawn outside it */
-details.chart-data > summary:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -4px;
-  border-radius: 10px;
-}
-
-.chart-data table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-
-.chart-data caption {
-  padding: 4px 16px 8px;
-  text-align: left;
-  font-weight: 700;
-  color: var(--ink-2);
-}
-
-.chart-data :is(th, td) {
-  padding: 8px 12px;
-  text-align: right;
-}
-
-.chart-data :is(th, td):first-child {
-  padding-left: 16px;
-  text-align: left;
-}
-
-.chart-data :is(th, td):last-child {
-  padding-right: 16px;
-}
-
-.chart-data thead th {
-  /* a header never breaks at its hyphen (ROUGE-L); a narrow screen scrolls the table instead */
-  white-space: nowrap;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.chart-data tbody tr {
-  border-top: 1px solid var(--border-soft);
-}
-
-.chart-data tbody th {
-  font-weight: 500;
-}
-
-.chart-data td {
-  font-family: var(--font-mono);
-}
-
 /* Text wrapping and figures */
 .masthead h1,
 .section-title,
@@ -1994,7 +2076,8 @@ details.chart-data > summary:focus-visible {
 .score-card-value,
 .score,
 .data-table .num,
-.chart-data td,
+.heat-table td,
+.heat-summary strong,
 .baseline-score,
 .hero-shrink {
   font-variant-numeric: tabular-nums;

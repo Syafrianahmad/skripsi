@@ -11,7 +11,7 @@ const LANG_EN = { name: 'EN, English' }
 const KNOWN_THOUSANDS = new Set(['1.000', '1.500', '1.633'])
 const VERSION = /^\d+(\.\d+){2,}$/
 
-/** Text the scan reads: table caption, th and td (inside closed details too), and the loss chart's SVG labels. */
+/** Text the scan reads: table caption, th and td, and the curve chart's SVG labels. */
 const SCAN_TEXT = 'table caption, table th, table td, #curve-panel svg text'
 
 /** Dotted decimals ("0.7976", "6.881") in what a user sees: visible text, data tables, chart labels. */
@@ -25,10 +25,11 @@ async function dottedDecimals(page: Page): Promise<string[]> {
   return found.filter((n) => !KNOWN_THOUSANDS.has(n) && !VERSION.test(n))
 }
 
-/** Opens the loss tab, the one place where three-digit decimals (6.881) appear. */
-async function openLossTab(page: Page) {
-  await page.locator('#curve-tab-loss').click()
-  await expect(page.locator('#curve-tab-loss')).toHaveAttribute('aria-selected', 'true')
+/** Shows loss as a table, the one place where three-digit decimals (6.881) appear as text. */
+async function openLossTable(page: Page) {
+  await page.locator('#curve-metric-loss').click()
+  await page.locator('#curve-tab-table').click()
+  await expect(page.locator('#curve-tab-table')).toHaveAttribute('aria-selected', 'true')
 }
 
 test.describe('bahasa Indonesia (locale browser id-ID)', () => {
@@ -43,11 +44,17 @@ test.describe('bahasa Indonesia (locale browser id-ID)', () => {
     await expect(page.locator('body')).toContainText('1.633')
   })
 
+  test('peta panas: batas rentang memakai koma desimal', async ({ page }) => {
+    await page.goto('#/hasil')
+    const edges = page.locator('table.heat-table thead tr').nth(1).locator('th span[aria-hidden="true"]')
+    await expect(edges).toHaveText(['0,0', '0,1', '0,2', '0,3', '0,4', '0,5', '0,6', '0,7', '0,8', '0,9'])
+  })
+
   test('grafik Loss memakai koma desimal tiga digit: "6,881"', async ({ page }) => {
     await page.goto('#/hasil')
-    await openLossTab(page)
-    await expect(page.locator('#curve-panel details.chart-data table')).toContainText('6,881')
-    await expect(page.locator('#curve-panel details.chart-data table')).not.toContainText('6.881')
+    await openLossTable(page)
+    await expect(page.locator('#curve-panel table')).toContainText('6,881')
+    await expect(page.locator('#curve-panel table')).not.toContainText('6.881')
   })
 
   test('tidak ada desimal bertitik tersisa di UI Indonesia (kecuali ribuan)', async ({ page }) => {
@@ -56,10 +63,15 @@ test.describe('bahasa Indonesia (locale browser id-ID)', () => {
       await expect(page.locator('h1')).toBeVisible()
       expect(await dottedDecimals(page), `desimal bertitik di ${hash}`).toEqual([])
     }
-    // the loss tab is the only place with three-digit decimals: scan it too
+    // loss is the only place with three-digit decimals: scan its chart and its table, and the other tabs
     await page.goto('#/hasil')
-    await openLossTab(page)
+    await page.locator('#curve-metric-loss').click()
     expect(await dottedDecimals(page), 'desimal bertitik di grafik Loss').toEqual([])
+    await openLossTable(page)
+    await page.locator('#training-tab-table').click()
+    expect(await dottedDecimals(page), 'desimal bertitik di tabel Loss dan tabel latih').toEqual([])
+    await page.locator('#training-tab-setup').click()
+    expect(await dottedDecimals(page), 'desimal bertitik di Pengaturan').toEqual([])
   })
 
   test('pengecualian ribuan hanya untuk angka yang dikenal: "1.633" lolos, "6.881" dan "1.2.3" tidak', () => {
@@ -96,7 +108,8 @@ test.describe('bahasa Inggris (locale browser en-US)', () => {
     await expect(page.locator('h1')).toBeVisible()
     const scores = await page.locator('.score-card-value, .score-card-note').allTextContents()
     expect(scores.length).toBeGreaterThan(0)
-    const cells = await page.locator('details.chart-data').locator('table caption, table th, table td').allTextContents()
+    await page.locator('#training-tab-table').click()
+    const cells = await page.locator('table caption, table th, table td').allTextContents()
     expect(cells.length).toBeGreaterThan(0)
     // a comma followed by one or more digits is a decimal, except a thousands group ("1,633"): one to three digits, then groups of three
     const decimalComma = (text: string) => text.replace(/\d{1,3}(,\d{3})+(?!\d)/g, '').match(/\d,\d/g) ?? []
@@ -106,9 +119,9 @@ test.describe('bahasa Inggris (locale browser en-US)', () => {
 
   test('grafik Loss memakai titik desimal tiga digit: "6.881"', async ({ page }) => {
     await page.goto('#/hasil')
-    await openLossTab(page)
-    await expect(page.locator('#curve-panel details.chart-data table')).toContainText('6.881')
-    await expect(page.locator('#curve-panel details.chart-data table')).not.toContainText('6,881')
+    await openLossTable(page)
+    await expect(page.locator('#curve-panel table')).toContainText('6.881')
+    await expect(page.locator('#curve-panel table')).not.toContainText('6,881')
   })
 
   test('tombol bahasa menandai pilihan aktif lewat aria-pressed', async ({ page }) => {

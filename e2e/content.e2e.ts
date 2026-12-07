@@ -41,59 +41,70 @@ test('reduced motion: tombol putar ulang hero disembunyikan karena tidak ada yan
 })
 
 test.describe('grafik', () => {
-  test('tiap svg role=img punya details.chart-data berisi tabel data', async ({ page }) => {
+  test('dua svg (latih dan kurva), masing-masing punya tab Tabel berisi baris', async ({ page }) => {
     await page.goto('#/hasil')
-    const charts = page.locator('svg[role="img"]')
-    const count = await charts.count()
-    expect(count).toBeGreaterThanOrEqual(3)
+    await expect(page.locator('svg[role="img"]')).toHaveCount(2)
+    await expect(page.locator('details')).toHaveCount(0)
 
-    for (let i = 0; i < count; i++) {
-      // nearest ancestor that holds a chart-data block is the chart's own card
-      const owner = await charts.nth(i).evaluate((svg) => {
-        let node: Element | null = svg
-        while (node && !node.querySelector('details.chart-data')) node = node.parentElement
-        if (!node) return { found: false, details: 0, rows: 0 }
-        const table = node.querySelector('details.chart-data table')
-        return {
-          found: true,
-          details: node.querySelectorAll('details.chart-data').length,
-          rows: table ? table.querySelectorAll('tbody tr').length : 0,
-        }
-      })
-      expect(owner, `svg ke-${i} (${await charts.nth(i).getAttribute('aria-label')})`).toEqual({
-        found: true,
-        details: 1,
-        rows: expect.any(Number),
-      })
-      expect(owner.rows, `svg ke-${i}: tabel tanpa baris`).toBeGreaterThan(0)
-    }
+    await page.locator('#training-tab-table').click()
+    // three scenarios plus the lead-2 baseline
+    await expect(page.locator('#training-panel table tbody tr')).toHaveCount(4)
+    await page.locator('#curve-tab-table').click()
+    await expect(page.locator('#curve-panel table tbody tr')).toHaveCount(8)
+    await expect(page.locator('svg[role="img"]')).toHaveCount(0)
   })
 
-  test('tab metrik kurva: ArrowRight, Home, End memindah pilihan dan fokus', async ({ page }) => {
+  test('kartu pertama: tiga tab, tab Pengaturan berisi empat grup, panah dan Home/End bekerja', async ({ page }) => {
     await page.goto('#/hasil')
-    const rouge = page.locator('#curve-tab-rouge')
-    const loss = page.locator('#curve-tab-loss')
-    await rouge.focus()
+    const tab = (id: string) => page.locator(`#training-tab-${id}`)
+    await expect(page.locator('[role="tablist"]').first().getByRole('tab')).toHaveText(['Chart', 'Table', 'Setup'])
 
-    await page.keyboard.press('ArrowRight')
-    await expect(loss).toHaveAttribute('aria-selected', 'true')
-    await expect(loss).toBeFocused()
+    await tab('chart').focus()
+    await page.keyboard.press('ArrowLeft')
+    await expect(tab('setup')).toHaveAttribute('aria-selected', 'true')
+    await expect(tab('setup')).toBeFocused()
+    await expect(page.locator('#training-panel .config-group h3')).toHaveText(['Data', 'Model', 'Training', 'Evaluation'])
+    await expect(page.locator('#training-panel .config-row')).toHaveCount(10)
+    // the setup panel has nothing focusable inside, so the panel itself is the next tab stop
+    await page.keyboard.press('Tab')
+    await expect(page.locator('#training-panel')).toBeFocused()
 
+    await tab('setup').focus()
     await page.keyboard.press('Home')
-    await expect(rouge).toHaveAttribute('aria-selected', 'true')
-    await expect(rouge).toBeFocused()
-
+    await expect(tab('chart')).toBeFocused()
     await page.keyboard.press('End')
-    await expect(loss).toHaveAttribute('aria-selected', 'true')
-    await expect(loss).toBeFocused()
+    await expect(tab('setup')).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect(tab('chart')).toBeFocused()
+    await expect(page.locator('#training-panel .legend-item')).toHaveCount(4)
   })
 
-  test('.chart-scroll (role=region, berlabel unik) dapat difokus keyboard; tabpanel tidak menjadi tab stop kedua', async ({ page }) => {
+  test('kartu kurva: toggle metrik aria-pressed, tab Grafik|Tabel terpisah', async ({ page }) => {
+    await page.goto('#/hasil')
+    const rouge = page.locator('#curve-metric-rouge')
+    const loss = page.locator('#curve-metric-loss')
+    await expect(rouge).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('#kurva [role="tablist"]')).toHaveCount(1)
+
+    await loss.click()
+    await expect(loss).toHaveAttribute('aria-pressed', 'true')
+    await expect(rouge).toHaveAttribute('aria-pressed', 'false')
+
+    await page.locator('#curve-tab-chart').focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(page.locator('#curve-tab-table')).toBeFocused()
+    await expect(page.locator('#curve-tab-table')).toHaveAttribute('aria-selected', 'true')
+    // the metric choice survives the view change
+    await expect(page.locator('#curve-panel table tbody tr').first()).toContainText('6.881')
+    await rouge.click()
+    await expect(page.locator('#curve-panel table tbody tr').first()).toContainText('0.0278')
+  })
+
+  test('.chart-scroll (role=region, berlabel unik) dapat difokus keyboard; tabpanel grafik tidak menjadi tab stop', async ({ page }) => {
     await page.goto('#/hasil')
     const scrolls = page.locator('.chart-scroll')
-    expect(await scrolls.count()).toBeGreaterThan(0)
+    await expect(scrolls).toHaveCount(2)
 
-    // every scrollable chart is a named region, and no two share a name
     const names: string[] = []
     for (const el of await scrolls.all()) {
       await expect(el).toHaveAttribute('tabindex', '0')
@@ -103,25 +114,51 @@ test.describe('grafik', () => {
     expect(names.every((n) => n.trim() !== '')).toBe(true)
     expect(new Set(names).size, `aria-label region ganda: ${names.join(' | ')}`).toBe(names.length)
 
-    // the tabpanel is deliberately not focusable (its tabindex was removed to avoid a second stop)
     expect(await page.locator('#curve-panel').getAttribute('tabindex')).toBeNull()
 
-    // from the selected metric tab, one Tab press lands on the chart region, and Shift+Tab goes back to the tab
+    // from the selected view tab, one Tab press lands on the chart region, and Shift+Tab goes back to the tab
     const region = page.locator('#curve-panel .chart-scroll')
-    await page.locator('#curve-tab-rouge').focus()
+    await page.locator('#curve-tab-chart').focus()
     await page.keyboard.press('Tab')
     await expect(region).toBeFocused()
     await page.keyboard.press('Shift+Tab')
-    await expect(page.locator('#curve-tab-rouge')).toBeFocused()
+    await expect(page.locator('#curve-tab-chart')).toBeFocused()
   })
 
-  test('summary chart-data tiap grafik bernama unik (tiga di halaman Hasil)', async ({ page }) => {
+  test('sebaran: tabel peta panas 3x10 dan tiga kartu ringkasan 36, 16, 9', async ({ page }) => {
     await page.goto('#/hasil')
-    const summaries = page.locator('details.chart-data > summary')
-    await expect(summaries).toHaveCount(3)
-    const names = await summaries.evaluateAll((els) => els.map((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim()))
-    expect(names.every((n) => n !== '')).toBe(true)
-    expect(new Set(names).size, `nama summary ganda: ${names.join(' | ')}`).toBe(3)
+    const table = page.locator('table.heat-table')
+    await expect(table.locator('thead tr')).toHaveCount(2)
+    await expect(table.locator('thead th[scope="colgroup"]')).toHaveText(['below 0.5', '0.5 and above'])
+    const rows = table.locator('tbody tr')
+    await expect(rows).toHaveCount(3)
+    await expect(rows.locator('th')).toHaveText(['Murni', 'GTrans', 'Hybrid'])
+    for (const row of await rows.all()) {
+      const counts = (await row.locator('td').allTextContents()).map(Number)
+      expect(counts).toHaveLength(10)
+      expect(counts.reduce((x, y) => x + y, 0)).toBe(70)
+    }
+    await expect(page.locator('.heat-summary li strong')).toHaveText(['36', '16', '9'])
+    // the visible bin edge is short; a screen reader gets the whole range
+    await expect(table.locator('thead tr').nth(1).locator('th').first().locator('.sr-only')).toHaveText('0.0 to under 0.1')
+    const smallest = await table.locator('th, td').evaluateAll((els) => Math.min(...els.map((el) => parseFloat(getComputedStyle(el).fontSize))))
+    expect(smallest).toBeGreaterThanOrEqual(12)
+  })
+
+  test('rincian skenario: sembilan sel skor diwarnai, baris lead-2 tidak, selisih tetap ada di layar sempit', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 })
+    await page.goto('#/hasil')
+    const table = page.locator('table.data-table.wide')
+    await expect(table.locator('td.heat')).toHaveCount(9)
+    await expect(table.locator('tr.is-baseline td.heat')).toHaveCount(0)
+    // columns: ROUGE-L is the last cell of each row
+    const shares = await table.locator('tbody tr:not(.is-baseline) td:last-child').evaluateAll((els) =>
+      els.map((el) => (el as HTMLElement).style.getPropertyValue('--p')),
+    )
+    expect(shares).toEqual(['10%', '59%', '90%'])
+    await expect(table.locator('.delta-chip.is-gain')).toHaveCount(3)
+    await expect(table.locator('.delta-chip.is-zero')).toHaveText('0')
+    await expect(table.locator('thead th', { hasText: 'Gain over Murni' })).toBeVisible()
   })
 })
 

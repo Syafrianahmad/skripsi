@@ -73,13 +73,6 @@ describe('i18n dictionaries', () => {
     }
   })
 
-  it('en pluralizes story counts: 1 story, n stories', () => {
-    expect(en.results.chartData.stories(1)).toBe('1 story')
-    expect(en.results.chartData.stories(2)).toBe('2 stories')
-    expect(en.results.distribution.barTitle('Murni', '0.1', '0.2', 1)).toBe('Murni, 0.1–0.2: 1 story')
-    expect(en.results.distribution.barTitle('Murni', '0.1', '0.2', 2)).toBe('Murni, 0.1–0.2: 2 stories')
-  })
-
   it('scrollable chart areas get a label that differs from the section title', () => {
     for (const [dict, title] of [[id, 'Kurva pelatihan per epoch'], [en, 'Training curve per epoch']] as const) {
       const label = dict.results.scrollRegion(title)

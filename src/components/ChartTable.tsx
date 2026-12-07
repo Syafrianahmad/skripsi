@@ -1,21 +1,21 @@
-type ChartTableRow = { label: string; cells: readonly string[] }
+type ChartTableRow = { label: string; cells: readonly string[]; className?: string }
 
 type Props = {
   caption: string
-  /** Column headers. The first one labels the row-header column. */
+  /** Column headers. The first one labels the row-header column; the rest are numbers. */
   headers: readonly string[]
   rows: readonly ChartTableRow[]
 }
 
-/** Data table behind a chart, shown in a details element next to the SVG. */
+/** Data table behind a chart, shown in its Table tab. The caption names it for screen readers; the card title shows it. */
 export function ChartTable({ caption, headers, rows }: Props) {
   return (
-    <table>
-      <caption>{caption}</caption>
+    <table className="data-table compact">
+      <caption className="sr-only">{caption}</caption>
       <thead>
         <tr>
           {headers.map((h, i) => (
-            <th key={i} scope="col">
+            <th key={i} scope="col" className={i === 0 ? undefined : 'num'}>
               {h}
             </th>
           ))}
@@ -23,10 +23,12 @@ export function ChartTable({ caption, headers, rows }: Props) {
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={row.label}>
+          <tr key={row.label} className={row.className}>
             <th scope="row">{row.label}</th>
             {row.cells.map((cell, i) => (
-              <td key={i}>{cell}</td>
+              <td key={i} className="num">
+                {cell}
+              </td>
             ))}
           </tr>
         ))}

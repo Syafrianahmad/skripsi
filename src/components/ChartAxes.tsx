@@ -1,30 +1,41 @@
 import type { CSSProperties } from 'react'
 import type { Lang, ModelId } from '../data/types.ts'
-import { PLOT_LEFT, polyline, yScore } from '../lib/chart.ts'
+import { LOSS_TICKS, PLOT_LEFT, polyline, yLossLog, yScore } from '../lib/chart.ts'
 import { formatDec } from '../lib/format.ts'
 import { MODEL_COLOR, MODEL_SHAPE } from './models.ts'
 
 const TICKS = [1, 0.75, 0.5, 0.25, 0]
 
-/** Horizontal grid, baseline, and 0..1 tick labels shared by both charts. `right` is the plot's right edge. */
-export function YAxis({ right, lang }: { right: number; lang: Lang }) {
+/** Horizontal grid, baseline, and tick labels. `ticks` run top to bottom; the last one is the baseline. */
+function Axis({ right, ticks }: { right: number; ticks: readonly { y: number; label: string }[] }) {
+  const base = ticks[ticks.length - 1]
   return (
     <>
       <g className="chart-grid">
-        {TICKS.slice(0, -1).map((v) => (
-          <line key={v} x1={PLOT_LEFT} y1={yScore(v)} x2={right} y2={yScore(v)} />
+        {ticks.slice(0, -1).map((k) => (
+          <line key={k.y} x1={PLOT_LEFT} y1={k.y} x2={right} y2={k.y} />
         ))}
       </g>
-      <line className="chart-axis" x1={PLOT_LEFT} y1={yScore(0)} x2={right} y2={yScore(0)} />
+      <line className="chart-axis" x1={PLOT_LEFT} y1={base.y} x2={right} y2={base.y} />
       <g className="chart-ticks" textAnchor="end">
-        {TICKS.map((v) => (
-          <text key={v} x="50" y={yScore(v) + 4}>
-            {v === 0 ? '0' : formatDec(v, lang, 2)}
+        {ticks.map((k) => (
+          <text key={k.y} x="50" y={k.y + 4}>
+            {k.label}
           </text>
         ))}
       </g>
     </>
   )
+}
+
+/** 0..1 score axis shared by both charts. `right` is the plot's right edge. */
+export function YAxis({ right, lang }: { right: number; lang: Lang }) {
+  return <Axis right={right} ticks={TICKS.map((v) => ({ y: yScore(v), label: v === 0 ? '0' : formatDec(v, lang, 2) }))} />
+}
+
+/** Log axis 0.1..10 for the loss curve. */
+export function YAxisLog({ right, lang }: { right: number; lang: Lang }) {
+  return <Axis right={right} ticks={LOSS_TICKS.map((v) => ({ y: yLossLog(v), label: formatDec(v, lang, v < 1 ? 1 : 0) }))} />
 }
 
 type SeriesMarkerProps = {
