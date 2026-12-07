@@ -37,3 +37,12 @@ export function storyIds(filter: FilterKey | null): number[] {
   if (!filter) return DOCS.map((d) => d.id)
   return DOCS.filter((d) => matchesFilter(d, filter)).map((d) => d.id)
 }
+
+/** Stories for the search box: by number ("12" or "#12", prefix) or by part of the title, within `filter`. */
+export function searchStories(query: string, filter: FilterKey | null): Doc[] {
+  const pool = filter ? DOCS.filter((d) => matchesFilter(d, filter)) : DOCS
+  const q = query.trim().toLowerCase()
+  const num = /^#?(\d+)$/.exec(q)?.[1]
+  // DOCS is in id order, so an exact number comes before the longer numbers that start with it
+  return pool.filter((d) => (num ? String(d.id).startsWith(num) : d.title.toLowerCase().includes(q)))
+}

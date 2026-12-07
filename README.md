@@ -12,7 +12,7 @@ Javanese Story Summarization Research Showcase
 
 **Live demo: <https://syafrianahmad.github.io/skripsi/>**
 
-![Ringkas Jawa demo page in English, light theme: hero with the tech stack line and the before/after summary of test document #68, and the summarizer with the story picker, the "Other story (1–70)" dropdown, the filter, and the Hybrid, GTrans and Murni outputs](docs/screenshot.png)
+![Ringkas Jawa demo page in English, light theme: hero with the headline, key scores, the "Try the demo" button and the before/after summary of test document #68, then the summarizer with the story search box, five example stories, the filter, the story excerpt with its lead-2 reference, and the Hybrid, GTrans and Murni outputs](docs/screenshot.png)
 
 ## About the Project
 
@@ -23,18 +23,18 @@ The main feature of the project is a demo that shows the real outputs of the thr
 ## Feature Requirements
 
 1. Summarization Demo
-   * 5 featured test documents (best, median, worst), any of the 70 test documents from a dropdown, a random story, and a permanent link per story (`#/demo#story=68`)
+   * 5 featured test documents (best, median, worst), any of the 70 test documents through a search box (number or title), a random story, and a permanent link per story (`#/demo#story=68`)
    * Download a story's three outputs and ROUGE-L scores as CSV or JSON
    * Highlight words that differ from the reference, or from the other two models
    * Filter stories by finding (for example, outputs containing `<extra_id_0>`); clicking a count in Findings applies the filter
    * Story excerpt, lead-2 reference, and an AI helper translation (featured stories only)
-   * Outputs of the three models with per-document ROUGE-L, with words that differ from the reference highlighted
+   * Outputs of the three models with per-document ROUGE-L, with words that differ from the reference highlighted; side by side on wide screens, one tab per model on phones
 2. Research Stats
    * Best model score: Hybrid ROUGE-L 0.7976
    * No-model lead-2 baseline: ROUGE-L 0.867
    * Share of summary words copied from the story: 97%+
    * Number of test documents: 70
-3. Findings
+3. Findings (one table, findings by model; cards on phones)
    * Leftover pretraining token `<extra_id_0>` (70/70 Murni, 67/70 GTrans outputs)
    * First word replaced by "Aku" (50/70 Hybrid outputs)
    * Almost no new words (new 1-grams: Murni 0.9%, GTrans 1.5%, Hybrid 3.0%)
@@ -56,7 +56,7 @@ The main feature of the project is a demo that shows the real outputs of the thr
 2. Hero Section (short explanation of the research, key stats, and a before/after summary of one test document) (Feature 2)
 3. Summarizer (Feature 1)
 4. Findings (Feature 3)
-5. Behind the Scenes (why it matters, the problem, key decisions, what happened, what to do next time)
+5. Behind the Scenes (accordion: why it matters, the problem, key decisions, what happened, what to do next time)
 6. Experiment Details (Feature 4)
 7. Footer (author, study program, university, dataset credit)
 
@@ -104,7 +104,7 @@ Other commands:
 * `npm run build`: type check and production build into `dist/`. To check the CSP of that build, run `npx vitest run dist.test.ts` afterwards. Without `dist/` that test is skipped locally; under `CI`, `npm run test` leaves it out, and the explicit run fails if `dist/` is missing.
 * `npm run preview`: serve the build.
 * `npm run lint` and `npm run test` (Vitest, unit tests).
-* `npm run size`: size budget for the build (JS gzip and woff2). Run it after `npm run build`.
+* `npm run size`: size budget for the build (HTML and JS gzip, woff2). Run it after `npm run build`.
 * `npm run test:e2e`: Playwright and axe checks against a production build with the GitHub Pages sub-path (`/skripsi/`, see `playwright.config.ts`). It builds and serves by itself on port 4173. Stop any server already on that port first, or the run tests an old build. Before the first run, install the browser once: `npx playwright install chromium-headless-shell`. The browser version follows the installed `@playwright/test`.
 
 ## License

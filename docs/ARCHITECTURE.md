@@ -26,16 +26,17 @@ src/
   i18n/                     id.ts (sumber tipe Dict), en.ts, useLang.ts, LangProvider.tsx
   lib/                      fungsi murni + hook kecil: lang, route, theme, chart, shuffle, words,
                             format, findings, storage, export, compare, distribution
-  components/               Header, Masthead, Footer, Hero, Summarizer, ModelCard, Findings, CaseSteps,
+  components/               Header, Masthead, Footer, Hero, Summarizer, StoryPicker, StorySearch,
+                            ModelOutputs, ModelCard, Findings, CaseSteps,
                             ScoreCards, TrainingChart, CurveChart, DistributionChart, ChartAxes, ChartTable,
                             NgramTable, ScenarioTable, ConfigList, TabList, HeatCell, models.ts
   pages/                    DemoPage, ResultsPage
 csp.ts                      meta CSP dan inline CSS saat build (dipakai vite.config.ts)
 *.test.ts (root)            security.test.ts (pindai sumber), csp.test.ts, dist.test.ts (setelah build)
-docs/                       dokumen proyek; docs/design = salinan desain kanvas
+docs/                       dokumen proyek dan screenshot README
 e2e/                        Playwright (*.e2e.ts, 10 berkas) dan support.ts; konfigurasi di playwright.config.ts
 scripts/check-size.mjs      anggaran ukuran build (npm run size)
-.github/workflows/          ci.yml (pull request dan develop), deploy.yml (main)
+.github/workflows/          ci.yml (pull request dan push), deploy.yml (main)
 .nvmrc, .env.example        Node 22; contoh VITE_SITE_ORIGIN (opsional)
 ```
 
@@ -50,7 +51,7 @@ notebook (Colab) --salin verbatim--> src/data/{docs.json,results.ts}
 ```
 
 - Komponen menerima data lewat import langsung; tidak ada fetch, jadi tidak ada state loading/error jaringan.
-- State UI: cerita terpilih dan filter (`DemoPage`), mode bandingkan dan pesan status (`Summarizer`), tab kartu hasil latih (`TrainingChart`), metrik dan tab kurva (`CurveChart`), pemutaran ulang hero, bahasa, tema.
+- State UI: cerita terpilih dan filter (`DemoPage`), pesan status (`Summarizer`), isi kotak cari (`StorySearch`), mode bandingkan dan tab model di ponsel (`ModelOutputs`), tab kartu hasil latih (`TrainingChart`), metrik dan tab kurva (`CurveChart`), pemutaran ulang hero, bahasa, tema.
 - Logika yang bisa salah ada di `src/lib/` sebagai fungsi murni dan dites; hook hanya membungkusnya dengan efek.
 
 ## Keputusan penting
@@ -63,11 +64,12 @@ notebook (Colab) --salin verbatim--> src/data/{docs.json,results.ts}
 | Hero menghitung jumlah kata dari teks | desain menulis 30, hitungan benar 29 | angka tidak pernah basi |
 | `base` Vite dari `BASE_PATH` | nama repo bisa berubah (`ringkas-jawa`) | workflow mengisi `BASE_PATH` dari `GITHUB_REPOSITORY` |
 | Teks keluaran model dirender sebagai teks | berisi `<extra_id_0>`; React meng-escape | tidak pernah `dangerouslySetInnerHTML` |
-| Font di-host sendiri (`src/fonts/`) | tanpa pihak ketiga, CSS tidak lagi diblokir origin lain, CSP bisa ketat | subset latin saja; Noto Sans Javanese di-subset (pyftsubset) ke glyph yang dipakai, 67 KB → 2,1 KB; lisensi OFL ikut di repo |
+| Font di-host sendiri (`src/fonts/`) | tanpa pihak ketiga, CSS tidak lagi diblokir origin lain, CSP bisa ketat | subset latin saja; Schibsted Grotesk dipangkas ke sumbu `wght` 700 sampai 800 dan karakter yang dipakai (46,8 → 24,3 KB); IBM Plex Mono tidak di-subset (Reserved Font Name di OFL); Noto Sans Javanese di-subset (pyftsubset) ke glyph yang dipakai, 67 KB → 2,1 KB; lisensi OFL ikut di repo |
 | CSP lewat `<meta>` saat build (`csp.ts`) | GitHub Pages tidak bisa mengirim header | skrip dan gaya inline di-hash (otomatis), `assetsInlineLimit: 0` |
 | CSS di-inline ke HTML saat build (`inlineCss`) | menghapus permintaan CSS yang memblokir render (PageSpeed mobile) | CSS tidak lagi di-cache terpisah; ukuran gzip `index.html` (termasuk CSS) dibatasi 10 KB oleh `npm run size` |
 | Fokus pindah ke `<h1>`/bagian tujuan saat navigasi | pembaca layar tahu halamannya berganti | target diberi `tabIndex={-1}` |
 | Lompat ke bagian lewat `goToSection` (`src/lib/route.ts`); skip link berupa `<button>` | link ke hash yang sama tidak memicu `hashchange`, jadi Header memanggil `goToSection`; `href="#main"` dilarang karena merusak hash route | `goToSection` hanya menggulir dan memfokus, tidak mengubah hash |
+| Pemilih cerita berupa kotak cari (`searchStories`, combobox + listbox), bukan `<select>` 70 opsi | cari menurut nomor atau judul; daftar mengikuti filter aktif | cerita aktif disebut di atas cuplikan (`#story-current`) |
 | Cerita acak lewat `nextStoryId` (`src/lib/shuffle.ts`), fungsi murni | tanpa filter tidak pernah memilih cerita featured; dengan filter featured boleh | rng disuntikkan supaya dites |
 | Angka lewat `formatDec` / `gainPercent` (`src/lib/format.ts`) | UI `id` memakai koma desimal dan titik ribuan; `en` titik desimal | titik tetap di export CSV/JSON dan koordinat SVG; `toFixed` dilarang di `components/` dan `pages/` |
 | Setiap grafik SVG punya tab Tabel berisi `ChartTable`; sebaran ROUGE-L langsung berupa tabel peta panas | pembaca layar dan keyboard dapat angka tanpa membaca SVG | tab memakai satu komponen `TabList` + `nextTab`; pilihan tab tidak disimpan di URL |
@@ -78,11 +80,11 @@ Aturan route: hash hanya diubah lewat `location.hash` (tautan `<a href>` atau as
 
 ## Build dan deploy
 
-0. CI `.github/workflows/ci.yml` berjalan pada setiap pull request dan setiap push ke `develop` atau `main`, tanpa deploy: `npm ci`, `npm audit --omit=dev --audit-level=high`, `npm audit signatures`, lint, tes Vitest, build dengan `BASE_PATH` subpath, `npx vitest run dist.test.ts` (CSP dan source map pada `dist/`), `npm run size`, lalu E2E Playwright. Dibuat setelah PR Dependabot yang menaikkan TypeScript ke 7 ter-merge tanpa pemeriksaan dan merusak `npm ci` (`typescript-eslint` belum mendukungnya).
+0. CI `.github/workflows/ci.yml` berjalan pada setiap pull request dan setiap push ke `main`, tanpa deploy: `npm ci`, `npm audit --omit=dev --audit-level=high`, `npm audit signatures`, lint, tes Vitest, build dengan `BASE_PATH` subpath, `npx vitest run dist.test.ts` (CSP dan source map pada `dist/`), `npm run size`, lalu E2E Playwright. Dibuat setelah PR Dependabot yang menaikkan TypeScript ke 7 ter-merge tanpa pemeriksaan dan merusak `npm ci` (`typescript-eslint` belum mendukungnya).
 1. Workflow `.github/workflows/deploy.yml`: `npm ci` → `npm audit --omit=dev --audit-level=high` → `npm audit signatures` → `npm run lint` → `npm run test` → build → `npx vitest run dist.test.ts` → unggah `dist/` → `deploy-pages`. Kegagalan di salah satu langkah berarti tidak ada deploy. Deploy tidak menjalankan E2E atau `npm run size`; keduanya hanya di CI.
 2. Build memakai dua variabel dari konteks GitHub: `BASE_PATH=/<nama-repo>/` dan `VITE_SITE_ORIGIN=https://<pemilik-repo>.github.io` (untuk `og:url` dan `og:image`). Mengganti nama repo atau akun tidak butuh perubahan kode. `vite.config.ts` memakai urutan: env proses (workflow), lalu berkas `.env*` (lewat `loadEnv`), lalu konstanta fallback. Build lokal tanpa `.env` memakai fallback; `.env.example` adalah contohnya, dan `.env` di-gitignore.
 3. Dependabot: pembaruan npm dan GitHub Actions mingguan, dengan cooldown 7 hari. Pembaruan dev dependency minor dan patch dikelompokkan. Pembaruan major TypeScript dan `@types/node` diabaikan (`.github/dependabot.yml`).
-4. Push ke `main` memicu workflow; `develop` dipakai untuk kerja harian. Prasyarat sekali saja: Settings > Pages > Source: GitHub Actions.
+4. Push ke `main` memicu workflow; kerja dilakukan di cabang fitur lalu pull request ke `main`. Prasyarat sekali saja: Settings > Pages > Source: GitHub Actions.
 5. Verifikasi setelah live: buka subpath, ganti bahasa/tema, refresh di `#/hasil`. E2E memakai base `/skripsi/` yang sama dengan subpath live (lihat TESTING.md).
 
 ## Batas yang diketahui

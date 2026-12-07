@@ -39,7 +39,7 @@ npm run preview    # uji bundle produksi
 5. **Tanpa dependensi runtime baru.** Dev dependency hanya dengan persetujuan. Yang sudah disetujui pemilik (2026-10-14): `vitest`, `@playwright/test`, `@axe-core/playwright`, dipasang dengan versi persis. Tanpa jsdom atau Testing Library.
 6. **Teks UI hanya di `src/i18n/`** (ID dan EN selalu berpasangan, tipe `Dict` memaksa kuncinya sama). Tanpa em dash di teks.
 7. **Bahasa kerja:** Indonesia untuk percakapan dan dokumen; kode dan identifier Inggris; commit boleh Indonesia.
-8. Sebelum memakai satu bagian desain, cek `docs/design/*.dc.html` dan `DESIGN-SYSTEM.md`. Kontras dan fokus keyboard tidak boleh turun.
+8. Sebelum memakai satu bagian desain, cek `DESIGN-SYSTEM.md` dan komponen yang sudah ada. Kontras dan fokus keyboard tidak boleh turun.
 9. **Angka per bahasa.** UI Indonesia: koma desimal, titik ribuan (`0,7976`, `+61,8%`, `1.633`). UI Inggris: titik desimal, koma ribuan (`0.7976`, `+61.8%`, `1,633`). Tampilkan lewat `formatDec` / `gainPercent` (`src/lib/format.ts`). Titik tetap hanya di export CSV/JSON dan koordinat SVG.
 
 ## Alur kerja

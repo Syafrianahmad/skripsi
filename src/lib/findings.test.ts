@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FINDINGS } from '../data/results.ts'
 import type { Doc } from '../data/types.ts'
-import { matchesFilter, storyIds } from './findings.ts'
+import { matchesFilter, searchStories, storyIds } from './findings.ts'
 
 /** A synthetic story whose Hybrid output is `hybridText`; the other models are irrelevant here. */
 const story = (hybridText: string): Doc => {
@@ -59,5 +59,38 @@ describe('aku and quote predicates on synthetic stories', () => {
     const doc = story('"Aku sendiri')
     expect(matchesFilter(doc, 'quote:hybrid')).toBe(true)
     expect(matchesFilter(doc, 'aku:hybrid')).toBe(false)
+  })
+})
+
+describe('searchStories', () => {
+  const ids = (query: string, filter: Parameters<typeof searchStories>[1] = null) => searchStories(query, filter).map((d) => d.id)
+
+  it('lists every story for an empty query', () => {
+    expect(ids('')).toHaveLength(70)
+    expect(ids('   ')).toHaveLength(70)
+  })
+
+  it('finds a story by its number, with or without #, the exact number first', () => {
+    expect(ids('12')).toEqual([12])
+    expect(ids('#12')).toEqual([12])
+    expect(ids('7')).toEqual([7, 70])
+  })
+
+  it('finds a story by part of its title, ignoring letter case', () => {
+    expect(ids('pangeran PASAREAN')).toContain(68)
+    expect(ids('  pasarean ')).toContain(68)
+  })
+
+  it('returns nothing for a story that does not exist', () => {
+    expect(ids('999')).toEqual([])
+    expect(ids('zzzz')).toEqual([])
+  })
+
+  it('searches only the stories that match the active filter', () => {
+    const low = storyIds('low:hybrid')
+    expect(ids('', 'low:hybrid')).toEqual(low)
+    expect(ids(String(low[0]), 'low:hybrid')).toContain(low[0])
+    // 68 scores 1.0, so it is outside this filter
+    expect(ids('68', 'low:hybrid')).toEqual([])
   })
 })

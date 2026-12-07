@@ -16,7 +16,6 @@ Demo live: <https://syafrianahmad.github.io/skripsi/> (GitHub Pages, deploy otom
 | [CODE-STYLE.md](CODE-STYLE.md) | gaya kode dan commit |
 | [TESTING.md](TESTING.md) | strategi tes dan checklist verifikasi |
 | [AGENTS.md](AGENTS.md) | aturan untuk agen AI |
-| [design/](design) | salinan desain kanvas (Main, Hasil, Mobile) |
 
 ## Mulai cepat
 

@@ -10,12 +10,12 @@ test('tombol acak: Math.random tetap 0 memilih cerita id terkecil yang layak (bu
     Math.random = () => 0
   })
   await page.goto('#/')
-  const select = page.locator('.picker-row select')
-  await expect(select).toHaveValue(String(FEATURED[0]))
+  const current = page.locator('#story-current')
+  await expect(current).toContainText(`#${FEATURED[0]} ·`)
 
   await page.getByRole('button', { name: 'Random story' }).click()
   // nextStoryId(68, null, () => 0): the lowest eligible id, id 1
-  await expect(select).toHaveValue('1')
+  await expect(current).toContainText('#1 ·')
 })
 
 test('sorotan: mark di kartu model punya penanda sr-only, del.cut ada di hero', async ({ page }) => {

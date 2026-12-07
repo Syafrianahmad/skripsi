@@ -1,11 +1,11 @@
-import { useRef, type CSSProperties, type KeyboardEvent } from 'react'
+import { useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { nextTab } from '../lib/chart.ts'
 
 type Props<T extends string> = {
   /** Accessible name of the tab list. */
   label: string
   tabs: readonly T[]
-  labels: Readonly<Record<NoInfer<T>, string>>
+  labels: Readonly<Record<NoInfer<T>, ReactNode>>
   value: NoInfer<T>
   onChange: (tab: NoInfer<T>) => void
   /** Tab ids are `${idPrefix}-tab-${tab}`; the panel is labelled by the selected one. */

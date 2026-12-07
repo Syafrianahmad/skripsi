@@ -27,15 +27,15 @@ test('nav Temuan memfokus bagian temuan dan menggulir ke sana walau hash sudah s
 
 test('regresi S1: nav Temuan tidak mengubah cerita; tautan cerita baru menggantinya lalu ke #alat', async ({ page }) => {
   await page.goto('#/demo#story=12')
-  const select = page.locator('.picker-row select')
+  const current = page.locator('#story-current')
   const filter = page.locator('.picker-filter select')
   const modes = page.locator('.segmented button')
-  await expect(select).toHaveValue('12')
+  await expect(current).toContainText('#12 ·')
 
   // a Temuan link keeps the chosen story and focuses the findings section
   await navLink(page, 'Temuan').click()
   await expect.poll(() => activeId(page)).toBe('temuan')
-  await expect(select).toHaveValue('12')
+  await expect(current).toContainText('#12 ·')
 
   // set a filter and the compare mode, so a story link must reset both
   await filter.selectOption('aku:hybrid')
@@ -46,7 +46,7 @@ test('regresi S1: nav Temuan tidak mengubah cerita; tautan cerita baru mengganti
   await page.evaluate(() => {
     location.hash = '#/demo#story=40'
   })
-  await expect(select).toHaveValue('40')
+  await expect(current).toContainText('#40 ·')
   await expect.poll(() => activeId(page)).toBe('alat')
   await expect
     .poll(() => page.locator('#alat').evaluate((el) => Math.round(el.getBoundingClientRect().top)))
@@ -58,22 +58,22 @@ test('regresi S1: nav Temuan tidak mengubah cerita; tautan cerita baru mengganti
   // back to the findings, then a link to story 12 again: 12
   await navLink(page, 'Temuan').click()
   await expect.poll(() => activeId(page)).toBe('temuan')
-  await expect(select).toHaveValue('40')
+  await expect(current).toContainText('#40 ·')
   await page.evaluate(() => {
     location.hash = '#/demo#story=12'
   })
-  await expect(select).toHaveValue('12')
+  await expect(current).toContainText('#12 ·')
 })
 
 test('tautan cerita di luar daftar (#/demo#story=999) menampilkan cerita 68 dan mengumumkan pesannya', async ({ page }) => {
   await page.goto('#/demo#story=999')
-  await expect(page.locator('.picker-row select')).toHaveValue('68')
+  await expect(page.locator('#story-current')).toContainText('#68 ·')
   await expect(page.getByRole('status').filter({ hasText: 'tidak ditemukan' })).toHaveText('Cerita #999 tidak ditemukan, menampilkan #68.')
 })
 
 test('tautan cerita yang ada (#/demo#story=7) tidak memunculkan pesan', async ({ page }) => {
   await page.goto('#/demo#story=7')
-  await expect(page.locator('.picker-row select')).toHaveValue('7')
+  await expect(page.locator('#story-current')).toContainText('#7 ·')
   // the region itself is always in the DOM; only its text stays empty
   await expect(page.locator('.story-notice')).toBeEmpty()
   await expect(page.getByRole('status').filter({ hasText: 'tidak ditemukan' })).toHaveCount(0)
