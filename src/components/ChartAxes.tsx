@@ -6,7 +6,6 @@ import { MODEL_COLOR, MODEL_SHAPE } from './models.ts'
 
 const TICKS = [1, 0.75, 0.5, 0.25, 0]
 
-/** Horizontal grid, baseline, and tick labels. `ticks` run top to bottom; the last one is the baseline. */
 function Axis({ right, ticks }: { right: number; ticks: readonly { y: number; label: string }[] }) {
   const base = ticks[ticks.length - 1]
   return (
@@ -28,12 +27,10 @@ function Axis({ right, ticks }: { right: number; ticks: readonly { y: number; la
   )
 }
 
-/** 0..1 score axis shared by both charts. `right` is the plot's right edge. */
 export function YAxis({ right, lang }: { right: number; lang: Lang }) {
   return <Axis right={right} ticks={TICKS.map((v) => ({ y: yScore(v), label: v === 0 ? '0' : formatDec(v, lang, 2) }))} />
 }
 
-/** Log axis 0.1..10 for the loss curve. */
 export function YAxisLog({ right, lang }: { right: number; lang: Lang }) {
   return <Axis right={right} ticks={LOSS_TICKS.map((v) => ({ y: yLossLog(v), label: formatDec(v, lang, v < 1 ? 1 : 0) }))} />
 }
@@ -43,13 +40,11 @@ type SeriesMarkerProps = {
   cx: number
   cy: number
   r: number
-  /** Tooltip text; omit for legend swatches. */
   title?: string
   className?: string
   style?: CSSProperties
 }
 
-/** Point marker in the model's shape (circle, square, triangle) and colour. */
 export function SeriesMarker({ model, cx, cy, r, title, className, style }: SeriesMarkerProps) {
   const paint: CSSProperties = { fill: MODEL_COLOR[model], stroke: 'var(--surface)', ...style }
   const label = title === undefined ? null : <title>{title}</title>

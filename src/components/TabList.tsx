@@ -2,18 +2,15 @@ import { useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from '
 import { nextTab } from '../lib/chart.ts'
 
 type Props<T extends string> = {
-  /** Accessible name of the tab list. */
   label: string
   tabs: readonly T[]
   labels: Readonly<Record<NoInfer<T>, ReactNode>>
   value: NoInfer<T>
   onChange: (tab: NoInfer<T>) => void
-  /** Tab ids are `${idPrefix}-tab-${tab}`; the panel is labelled by the selected one. */
   idPrefix: string
   panelId: string
 }
 
-/** Tabs with a sliding thumb: arrows, Home, and End move the selection and the focus. */
 export function TabList<T extends string>({ label, tabs, labels, value, onChange, idPrefix, panelId }: Props<T>) {
   const buttons = useRef<Partial<Record<T, HTMLButtonElement | null>>>({})
 

@@ -1,6 +1,3 @@
-// Post-build guards on the emitted page. Skipped until `npm run build` has produced dist/.
-// In CI, vite.config.ts leaves this file out of the pre-build `npm run test`, so a missing build fails the explicit run.
-// DIST_DIR points the guards at another build (scratch copies).
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -12,13 +9,9 @@ const DIST = process.env.DIST_DIR ?? fileURLToPath(new URL('./dist', import.meta
 const INDEX = join(DIST, 'index.html')
 
 const sha256 = (source: string) => `'sha256-${createHash('sha256').update(source).digest('base64')}'`
-// inline means no src= attribute (\s keeps data-src= out); other attributes (type="module") do not exempt a block from the hash
 const inlineBlocks = (html: string, tag: 'script' | 'style') =>
   [...html.matchAll(new RegExp(`<${tag}\\b(?![^>]*\\ssrc=)[^>]*>([\\s\\S]*?)</${tag}>`, 'g'))].map((m) => m[1])
 
-// Second parser for the same question, with no regex and no code shared with csp.ts: cut at the literal
-// tags, then read the attribute names of the opening tag. Limit: both parsers assume the block ends at the first
-// closing tag, so a literal "</script>" inside a JS string would fool both; the build does not emit one today.
 function inlineBlocksByString(html: string, tag: 'script' | 'style'): string[] {
   const blocks: string[] = []
   const closing = `</${tag}>`
@@ -34,7 +27,6 @@ function inlineBlocksByString(html: string, tag: 'script' | 'style'): string[] {
 }
 
 describe.skipIf(!existsSync(INDEX))('dist/index.html', () => {
-  // read at collection time only when built: skipIf still runs this callback
   const html = existsSync(INDEX) ? readFileSync(INDEX, 'utf8') : ''
   const policy = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1] ?? ''
   const directive = (name: string) => policy.split(';').map((d) => d.trim()).find((d) => d.startsWith(`${name} `)) ?? ''

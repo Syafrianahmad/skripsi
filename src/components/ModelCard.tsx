@@ -3,7 +3,6 @@ import { useLang } from '../i18n/useLang.ts'
 import { formatDec } from '../lib/format.ts'
 import { MODEL_COLOR, MODEL_LABEL } from './models.ts'
 
-/** `off`: not the selected tab, hidden below 768px only. */
 type Props = { model: ModelId; rl: number; parts: readonly Part[]; primary?: boolean; off?: boolean }
 
 export function ModelCard({ model, rl, parts, primary = false, off = false }: Props) {

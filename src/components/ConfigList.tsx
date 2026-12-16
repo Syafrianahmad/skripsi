@@ -7,7 +7,6 @@ export function ConfigList() {
   const { t } = useLang()
   const c = t.results.config
 
-  // four groups, so the two-column grid never leaves one on its own
   const groups: { title: string; rows: Row[] }[] = [
     {
       title: c.groups.data,

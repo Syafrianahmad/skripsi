@@ -10,12 +10,10 @@ import { ModelOutputs } from './ModelOutputs.tsx'
 import { MODEL_ORDER } from './models.ts'
 import { StoryPicker } from './StoryPicker.tsx'
 
-// how long a status message stays in the live region before it is cleared
 const MESSAGE_MS = 6000
 
 type Seen = { id: number; filter: FilterKey | null; lang: Lang }
 
-// a new object per announcement restarts the timer, even when the text repeats
 type Status = { text: string }
 
 type Props = {
@@ -32,12 +30,8 @@ export function Summarizer({ id, filter, onPick, onFilter, onShuffle }: Props) {
   const [status, setStatus] = useState<Status>({ text: '' })
   const doc = getDoc(id)
   const matches = storyIds(filter)
-  // the copy button reads "copied" only while that message is up, so the 6 s timer below resets it
   const copied = status.text === t.demo.linkCopied
 
-  // Announce only what changed in the story or filter. A filter change that also moves the
-  // story says both. A language switch clears the message instead of re-announcing it translated.
-  // Compared against the last render, not an effect.
   if (seen.lang !== lang || seen.id !== id || seen.filter !== filter) {
     const count = seen.filter !== filter ? t.demo.matchCount(matches.length, DOCS.length) : ''
     const story = seen.id !== id ? t.demo.nowShowing(doc.id, doc.title) : ''
@@ -52,7 +46,6 @@ export function Summarizer({ id, filter, onPick, onFilter, onShuffle }: Props) {
     return () => window.clearTimeout(timer)
   }, [status])
 
-  // a repeated text is not read again, so the region is blanked in a commit of its own first
   function announce(text: string) {
     flushSync(() => setStatus({ text: '' }))
     setStatus({ text })
@@ -81,7 +74,6 @@ export function Summarizer({ id, filter, onPick, onFilter, onShuffle }: Props) {
     <section id="alat" className="tool rv" aria-label={t.demo.sectionLabel} tabIndex={-1} style={{ animationDelay: '150ms' }}>
       <StoryPicker id={id} filter={filter} onPick={onPick} onFilter={onFilter} onShuffle={onShuffle} />
 
-      {/* one live region for copy and filter/story changes; it stays in the DOM so the first change is heard */}
       <span role="status" className="sr-only">{status.text}</span>
 
       <div className="tool-body">
@@ -130,7 +122,6 @@ export function Summarizer({ id, filter, onPick, onFilter, onShuffle }: Props) {
             <button type="button" className="btn-dashed" onClick={handleDownloadJson}>
               {t.demo.downloadJson}
             </button>
-            {/* the live region already says this; this copy is for people who see the page */}
             {status.text === t.demo.copyFailed && (
               <span className="copy-note" aria-hidden="true">
                 {t.demo.copyFailed}

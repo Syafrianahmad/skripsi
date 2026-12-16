@@ -1,5 +1,3 @@
-// Numbers below are copied verbatim from the thesis notebook.
-// Do not round or "fix" them; report discrepancies instead.
 import docs from './docs.json'
 import type { Doc, ModelId } from './types.ts'
 
@@ -7,21 +5,18 @@ export const DOCS = docs as Doc[]
 
 export const DOC_BY_ID: ReadonlyMap<number, Doc> = new Map(DOCS.map((d) => [d.id, d]))
 
-/** The test document with this id. Throws for an id that is not in the set; check DOC_BY_ID first for outside input. */
 export function getDoc(id: number): Doc {
   const doc = DOC_BY_ID.get(id)
   if (!doc) throw new Error(`unknown document id: ${id}`)
   return doc
 }
 
-/** Where the stories come from. The uploader states no license ("Unknown" on Kaggle), so credit it and show excerpts only. */
 export const DATASET = {
   name: 'GPT2 Javanese Dataset',
   author: 'Lutfi Andriyanto',
   url: 'https://www.kaggle.com/datasets/lutfiandri/gpt2-javanese-dataset',
 }
 
-/** Test stories shown as chips: best, best, mid, mid, worst. */
 export const FEATURED_IDS = [68, 40, 69, 60, 50] as const
 
 export const MODEL_IDS: readonly ModelId[] = ['murni', 'gtrans', 'hybrid']
@@ -43,10 +38,8 @@ export const SCENARIOS: readonly Scenario[] = [
 
 export const SCENARIO_BY_ID = Object.fromEntries(SCENARIOS.map((s) => [s.id, s])) as Readonly<Record<ModelId, Scenario>>
 
-/** Lead-2 (first two sentences), no model. Beats every model on its own proxy reference. */
 export const BASELINE = { rougeL: 0.867, deltaFromMurni: 0.4692 }
 
-/** Validation scores at the end of each epoch (1..8). */
 export const EPOCH_ROUGE: Record<ModelId, readonly number[]> = {
   murni: [0.0278, 0.0472, 0.1097, 0.1936, 0.2617, 0.393, 0.4058, 0.428],
   gtrans: [0.0414, 0.2696, 0.5629, 0.6029, 0.6313, 0.6605, 0.6555, 0.6744],
@@ -63,14 +56,12 @@ export const VALIDATION_DOCS: Record<ModelId, number> = { murni: 64, gtrans: 100
 
 export const TRAIN_MINUTES: Record<ModelId, number> = { murni: 36, gtrans: 51, hybrid: 70 }
 
-/** Percent of output n-grams absent from the source story, averaged over 70 documents. */
 export const NGRAM_NEW: Record<ModelId, { oneGram: number; twoGram: number; threeGram: number }> = {
   murni: { oneGram: 0.9, twoGram: 2.3, threeGram: 5.7 },
   gtrans: { oneGram: 1.5, twoGram: 2.7, threeGram: 4.1 },
   hybrid: { oneGram: 3.0, twoGram: 6.0, threeGram: 7.8 },
 }
 
-/** Counts out of 70 test documents, behind the "Temuan" cards. */
 export const FINDINGS = {
   extraIdToken: { murni: 70, gtrans: 67 },
   akuOpening: { hybrid: 50, quoted: 17 },

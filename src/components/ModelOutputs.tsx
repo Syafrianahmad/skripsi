@@ -9,7 +9,6 @@ import { TabList } from './TabList.tsx'
 
 type Compare = 'ref' | 'models'
 
-// the same limit as the one-column layout in styles.css
 const NARROW = '(max-width: 767.98px)'
 
 function subscribeNarrow(onChange: () => void) {
@@ -18,12 +17,10 @@ function subscribeNarrow(onChange: () => void) {
   return () => query.removeEventListener('change', onChange)
 }
 
-/** The three outputs: side by side from 768px, one at a time behind tabs below it. */
 export function ModelOutputs({ doc }: { doc: Doc }) {
   const { lang, t } = useLang()
   const [compare, setCompare] = useState<Compare>('ref')
   const [model, setModel] = useState<ModelId>('hybrid')
-  // the tabpanel role exists only while the tabs are shown
   const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches)
 
   function partsFor(m: ModelId): readonly Part[] {

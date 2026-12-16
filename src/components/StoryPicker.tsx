@@ -36,7 +36,6 @@ export function StoryPicker({ id, filter, onPick, onFilter, onShuffle }: Props) 
           </span>
           {FEATURED_IDS.map((fid) => {
             const d = getDoc(fid)
-            // featured stories are never tagged 'rand' (data.test.ts)
             const tag = d.tag as FeaturedTag
             return (
               <label key={fid} className="chip">

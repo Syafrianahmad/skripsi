@@ -1,5 +1,3 @@
-// Source of the Dict type: en.ts must provide every key below.
-// UI text only; numbers come from src/data/results.ts. No em dashes.
 export const id = {
   meta: {
     demoTitle: 'Ringkas Jawa: demo peringkas cerita Jawa',

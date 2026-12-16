@@ -1,11 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { FEATURED } from './support.ts'
 
-// Demo tool, highlights, and charts (locale en-US, the browser default).
 test.use({ locale: 'en-US' })
 
 test('tombol acak: Math.random tetap 0 memilih cerita id terkecil yang layak (bukan featured, bukan yang aktif)', async ({ page }) => {
-  // The pool rules are covered by shuffle.test.ts (seeded, 300 draws). Here only the wiring is checked, with a fixed draw.
   await page.addInitScript(() => {
     Math.random = () => 0
   })
@@ -14,7 +12,6 @@ test('tombol acak: Math.random tetap 0 memilih cerita id terkecil yang layak (bu
   await expect(current).toContainText(`#${FEATURED[0]} ·`)
 
   await page.getByRole('button', { name: 'Random story' }).click()
-  // nextStoryId(68, null, () => 0): the lowest eligible id, id 1
   await expect(current).toContainText('#1 ·')
 })
 
@@ -27,7 +24,6 @@ test('sorotan: mark di kartu model punya penanda sr-only, del.cut ada di hero', 
   }
   const cuts = page.locator('.hero del.cut')
   expect(await cuts.count()).toBeGreaterThan(0)
-  // <del> is not announced by most screen readers, so each dropped sentence says it is dropped
   for (const cut of await cuts.all()) {
     await expect(cut.locator('.sr-only')).toHaveText('(dropped)')
   }
@@ -47,7 +43,6 @@ test.describe('grafik', () => {
     await expect(page.locator('details')).toHaveCount(0)
 
     await page.locator('#training-tab-table').click()
-    // three scenarios plus the lead-2 baseline
     await expect(page.locator('#training-panel table tbody tr')).toHaveCount(4)
     await page.locator('#curve-tab-table').click()
     await expect(page.locator('#curve-panel table tbody tr')).toHaveCount(8)
@@ -65,7 +60,6 @@ test.describe('grafik', () => {
     await expect(tab('setup')).toBeFocused()
     await expect(page.locator('#training-panel .config-group h3')).toHaveText(['Data', 'Model', 'Training', 'Evaluation'])
     await expect(page.locator('#training-panel .config-row')).toHaveCount(10)
-    // the setup panel has nothing focusable inside, so the panel itself is the next tab stop
     await page.keyboard.press('Tab')
     await expect(page.locator('#training-panel')).toBeFocused()
 
@@ -94,7 +88,6 @@ test.describe('grafik', () => {
     await page.keyboard.press('ArrowRight')
     await expect(page.locator('#curve-tab-table')).toBeFocused()
     await expect(page.locator('#curve-tab-table')).toHaveAttribute('aria-selected', 'true')
-    // the metric choice survives the view change
     await expect(page.locator('#curve-panel table tbody tr').first()).toContainText('6.881')
     await rouge.click()
     await expect(page.locator('#curve-panel table tbody tr').first()).toContainText('0.0278')
@@ -116,7 +109,6 @@ test.describe('grafik', () => {
 
     expect(await page.locator('#curve-panel').getAttribute('tabindex')).toBeNull()
 
-    // from the selected view tab, one Tab press lands on the chart region, and Shift+Tab goes back to the tab
     const region = page.locator('#curve-panel .chart-scroll')
     await page.locator('#curve-tab-chart').focus()
     await page.keyboard.press('Tab')
@@ -139,7 +131,6 @@ test.describe('grafik', () => {
       expect(counts.reduce((x, y) => x + y, 0)).toBe(70)
     }
     await expect(page.locator('.heat-summary li strong')).toHaveText(['36', '16', '9'])
-    // the visible bin edge is short; a screen reader gets the whole range
     await expect(table.locator('thead tr').nth(1).locator('th').first().locator('.sr-only')).toHaveText('0.0 to under 0.1')
     const smallest = await table.locator('th, td').evaluateAll((els) => Math.min(...els.map((el) => parseFloat(getComputedStyle(el).fontSize))))
     expect(smallest).toBeGreaterThanOrEqual(12)
@@ -151,7 +142,6 @@ test.describe('grafik', () => {
     const table = page.locator('table.data-table.wide')
     await expect(table.locator('td.heat')).toHaveCount(9)
     await expect(table.locator('tr.is-baseline td.heat')).toHaveCount(0)
-    // columns: ROUGE-L is the last cell of each row
     const shares = await table.locator('tbody tr:not(.is-baseline) td:last-child').evaluateAll((els) =>
       els.map((el) => (el as HTMLElement).style.getPropertyValue('--p')),
     )
@@ -170,7 +160,6 @@ test.describe('kartu model (aksesibilitas)', () => {
     const cards = page.locator('article.model-card')
     await expect(cards).toHaveCount(3)
     for (const card of await cards.all()) {
-      // the article itself has no name of its own; its score text (sr-only label + value) is in the accessible tree
       expect(await card.ariaSnapshot()).toContain('ROUGE-L')
     }
   })

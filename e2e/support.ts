@@ -1,7 +1,5 @@
 import type { Page } from '@playwright/test'
 
-// Shared helpers for the e2e specs. Not named *.e2e.ts, so Playwright does not run it as a spec.
-
 export const FEATURED = [68, 40, 69, 60, 50] as const
 export const PAGES = [
   { name: 'demo', hash: '#/' },
@@ -17,13 +15,7 @@ export type Layout = {
   tabsPastEdge: { card: string; px: number }[]
 }
 
-/**
- * Layout measurements, the same logic as the baseline script (kategori a-f) so that
- * before and after numbers are comparable. Runs inside the page.
- */
 export async function measureLayout(page: Page): Promise<Layout> {
-  // font-display: swap paints the system fallback first. On a runner whose fallback is wider (DejaVu Sans) the
-  // 360px header row 1 has only 8px of slack and wraps to three rows (149px) until the webfonts arrive, so wait for them.
   await page.evaluate(() => document.fonts.ready)
   return page.evaluate(() => {
     const de = document.documentElement
@@ -50,7 +42,6 @@ export async function measureLayout(page: Page): Promise<Layout> {
       return false
     }
 
-    // (a) what sticks out past the viewport, for reproduction
     const offenders: string[] = []
     for (const el of document.body.querySelectorAll('*')) {
       if (!visible(el)) continue
@@ -58,7 +49,6 @@ export async function measureLayout(page: Page): Promise<Layout> {
       if (r.right > vw + 0.5 && !clipped(el)) offenders.push(`${label(el)} right=${Math.round(r.right)}`)
     }
 
-    // (b) grid with n children and c columns (c > 1) where n % c == 1 (one orphan on the last row)
     const orphans: { sel: string; n: number; cols: number }[] = []
     for (const el of document.querySelectorAll('*')) {
       const cs = getComputedStyle(el)
@@ -73,7 +63,6 @@ export async function measureLayout(page: Page): Promise<Layout> {
       if (cols > 1 && kids.length % cols === 1) orphans.push({ sel: label(el), n: kids.length, cols })
     }
 
-    // (c) smallest effective SVG text: font-size x (rendered width / viewBox width)
     let minSvgFont: { effPx: number; text: string; svg: string } | null = null
     for (const svg of document.querySelectorAll('svg')) {
       const vb = svg.viewBox.baseVal
@@ -88,8 +77,6 @@ export async function measureLayout(page: Page): Promise<Layout> {
       }
     }
 
-    // (d) interactive targets below 44px. Each element on its own; the 1px sr-only radios are not targets, their label.chip is.
-    // Exempt: inline links inside a sentence (WCAG 2.5.8 inline exception), because their height follows the text line.
     const TARGETS = 'button, select, summary, [role="tab"], label.chip, header a, footer a, .skip-link'
     const smallTargets: { sel: string; w: number; h: number }[] = []
     for (const el of document.querySelectorAll(TARGETS)) {
@@ -101,11 +88,9 @@ export async function measureLayout(page: Page): Promise<Layout> {
       }
     }
 
-    // (e) header height in px
     const header = document.querySelector('header')
     const headerH = header ? Math.round(header.getBoundingClientRect().height) : null
 
-    // (f) .tabs sticking out past the border of its chart card
     const tabsPastEdge: { card: string; px: number }[] = []
     for (const t of document.querySelectorAll('.tabs')) {
       const card = t.closest('.chart-card') ?? t.parentElement

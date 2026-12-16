@@ -71,7 +71,6 @@ describe('linkedStory', () => {
   })
 
   it('treats a story link pasted again after leaving it as a change', () => {
-    // #/demo#story=12 -> #/#temuan -> #/demo#story=12
     const seen = [12, undefined, 12]
     expect(seen.slice(1).map((next, i) => linkedStory(seen[i], next))).toEqual([undefined, 12])
   })

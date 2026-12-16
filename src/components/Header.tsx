@@ -6,7 +6,6 @@ import { useTheme } from '../lib/theme.ts'
 
 const LANGS: readonly Lang[] = ['id', 'en']
 
-// A link to the current hash fires no hashchange, so the page would not move: scroll here instead.
 function jumpIfCurrentHash(e: MouseEvent<HTMLAnchorElement>) {
   if (!isSamePageClick(e.currentTarget.hash, window.location.hash, e)) return
   e.preventDefault()

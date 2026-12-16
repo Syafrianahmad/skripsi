@@ -11,7 +11,6 @@ const KEPT = splitSentences(HERO_DOC.ref).length
 const WORDS_BEFORE = countWords(HERO_DOC.excerpt)
 const WORDS_AFTER = countWords(HERO_DOC.ref)
 
-// "ringkesan" in Javanese script, one glyph cluster per reveal step
 const AKSARA = ['ꦫꦶꦁ', 'ꦏꦼ', 'ꦱ', 'ꦤ꧀']
 
 const hybridScore = SCENARIO_BY_ID.hybrid.rougeL
@@ -81,7 +80,6 @@ export function Hero() {
             {t.hero.replay}
           </button>
         </div>
-        {/* the key restarts the cut animation on replay */}
         <div key={round}>
           <p className="hero-text" lang="jv">
             {SENTENCES.map((s, i) => (

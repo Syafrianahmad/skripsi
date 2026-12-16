@@ -5,7 +5,6 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
-// no HTML sinks, and the app routes through location.hash only
 const RESTRICTED = [
   ...['innerHTML', 'outerHTML', 'insertAdjacentHTML'].map((property) => ({
     property,
@@ -37,7 +36,6 @@ export default defineConfig([
     },
   },
   {
-    // an override replaces the rule's options, so the shared list is repeated here
     files: ['src/{components,pages}/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-properties': [
@@ -46,5 +44,8 @@ export default defineConfig([
         { property: 'toFixed', message: 'Format numbers with formatDec, so Indonesian gets a decimal comma.' },
       ],
     },
+  },
+  {
+    rules: { 'no-empty': ['error', { allowEmptyCatch: true }] },
   },
 ])

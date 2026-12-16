@@ -40,7 +40,6 @@ export function TrainingChart() {
         idPrefix="training"
         panelId="training-panel"
       />
-      {/* the setup list has nothing focusable inside, so the panel is the tab stop there */}
       <div
         id="training-panel"
         className="tab-panel"

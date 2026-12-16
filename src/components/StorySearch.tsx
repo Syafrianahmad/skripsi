@@ -6,7 +6,6 @@ type Props = { filter: FilterKey | null; onPick: (id: number) => void }
 
 const optionId = (id: number) => `story-opt-${id}`
 
-/** Search box over the stories (combobox with a listbox). The current story is named by `#story-current`. */
 export function StorySearch({ filter, onPick }: Props) {
   const { t } = useLang()
   const [query, setQuery] = useState('')
@@ -14,7 +13,6 @@ export function StorySearch({ filter, onPick }: Props) {
   const [active, setActive] = useState(0)
   const results = searchStories(query, filter)
   const listed = open && results.length > 0
-  // the list can shrink under the highlight (a new filter), so the index is clamped when read
   const current = listed ? results[Math.min(active, results.length - 1)] : undefined
 
   function close() {
@@ -75,7 +73,6 @@ export function StorySearch({ filter, onPick }: Props) {
         onBlur={close}
         onKeyDown={handleKeyDown}
       />
-      {/* preventDefault keeps the focus in the input, so the blur does not close the list before the click lands */}
       <ul id="story-list" role="listbox" aria-label={t.demo.searchLabel} hidden={!listed} onMouseDown={(e) => e.preventDefault()}>
         {listed &&
           results.map((d) => (
@@ -84,7 +81,6 @@ export function StorySearch({ filter, onPick }: Props) {
             </li>
           ))}
       </ul>
-      {/* always in the DOM so its text is announced when it appears */}
       <p className="story-empty" aria-live="polite">
         {open && results.length === 0 ? t.demo.noMatch : ''}
       </p>

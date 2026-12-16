@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { nextStoryId } from './shuffle.ts'
 
-// Stories featured as chips (docs.json ids), and the 9 Hybrid stories scoring ROUGE-L below 0.5.
 const FEATURED = [68, 40, 69, 60, 50]
 const LOW_HYBRID = [29, 31, 41, 45, 50, 52, 54, 63, 65]
 
-/** Park-Miller generator: deterministic draws in (0, 1). */
 function seededRng(seed: number): () => number {
   let state = seed
   return () => {
@@ -44,7 +42,6 @@ describe('nextStoryId with a filter', () => {
   })
 
   it('may pick a featured story that matches the filter', () => {
-    // pool without the current 29: [31, 41, 45, 50, 52, 54, 63, 65]; 0.375 * 8 = index 3
     expect(nextStoryId(29, 'low:hybrid', () => 0.375)).toBe(50)
   })
 

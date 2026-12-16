@@ -12,17 +12,14 @@ import { nextStoryId } from '../lib/shuffle.ts'
 
 const isKnown = (id: number) => DOC_BY_ID.has(id)
 
-/** A shared link (`#/demo#story=N`) opens that story; anything else starts at the first featured one. */
 function startingId(story: number | undefined): number {
   return story !== undefined && isKnown(story) ? story : FEATURED_IDS[0]
 }
 
-/** The id from a link that names no story. The page shows the first featured story instead and says so. */
 function missingId(story: number | undefined): number | undefined {
   return story !== undefined && !isKnown(story) ? story : undefined
 }
 
-/** `story` comes from the route. Each new story link switches to it (an unknown id falls back to the first featured story); the Summarizer is remounted (`gen`) so its compare mode and filter reset too. `missing` is the unknown id the notice names, cleared once the reader picks a story themselves. */
 export function DemoPage({ story }: { story: number | undefined }) {
   const { t } = useLang()
   const [sel, setSel] = useState(() => ({
@@ -33,7 +30,6 @@ export function DemoPage({ story }: { story: number | undefined }) {
   }))
   const [prevStory, setPrevStory] = useState(story)
 
-  // adjust state while rendering, compared against the previous prop (no effect, no extra pass)
   if (story !== prevStory) {
     setPrevStory(story)
     const linked = linkedStory(prevStory, story)
@@ -50,7 +46,6 @@ export function DemoPage({ story }: { story: number | undefined }) {
     setSel((s) => ({ ...s, id, missing: undefined }))
   }
 
-  // keep the current story when it still matches; otherwise move to the first match
   function handleFilter(filter: FilterKey | null) {
     const ids = storyIds(filter)
     const id = ids.includes(sel.id) ? sel.id : ids[0]
@@ -61,13 +56,11 @@ export function DemoPage({ story }: { story: number | undefined }) {
     handlePick(nextStoryId(sel.id, sel.filter, Math.random))
   }
 
-  // from a Temuan stat: apply the filter and bring the summarizer into view
   function handleShowStories(filter: FilterKey) {
     handleFilter(filter)
     goToSection('alat')
   }
 
-  // always rendered, empty when there is nothing to say, so the live region already exists when text arrives
   const notice = sel.missing === undefined ? '' : t.demo.storyNotFound(shortStoryId(sel.missing), sel.id)
 
   return (

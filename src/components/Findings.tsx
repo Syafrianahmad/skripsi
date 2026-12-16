@@ -8,21 +8,15 @@ import { formatDec } from '../lib/format.ts'
 import { MODEL_LABEL } from './models.ts'
 
 const hybridScore = SCENARIO_BY_ID.hybrid.rougeL
-// first three words of the real Hybrid output for story #69
 const AKU_OPENING = outputText(getDoc(69).out.hybrid.parts).split(/\s+/).slice(0, 3).join(' ')
 
 type Row = { mono: string; lang?: string; title: string; body: string; meta?: string; cell: (m: ModelId) => ReactNode }
 
-/**
- * One table, findings by model. Below 768px CSS turns each row into a card, so the roles are written out:
- * some browsers drop table semantics when the display changes.
- */
 export function Findings({ onShow }: { onShow: (filter: FilterKey) => void }) {
   const { lang, t } = useLang()
   const f = t.findings
   const total = CONFIG.testDocs
 
-  /** A count that filters the Demo to the stories it counts. Its name starts with what is visible. */
   const stat = (filter: FilterKey, count: number, rest: string, title: string, m: ModelId) => (
     <button type="button" className="stat-link" aria-describedby="findings-hint" onClick={() => onShow(filter)}>
       <strong>{count}</strong>

@@ -63,7 +63,6 @@ describe('formatDec', () => {
   })
 })
 
-// The score cards on the results page quote these gains over the Murni scenario.
 describe('gainPercent', () => {
   it('matches the gains shown in the design', () => {
     expect(gainPercent(0.6437, 0.3978, 'en')).toBe('61.8')
