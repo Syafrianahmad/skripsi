@@ -64,8 +64,6 @@ describe('docs', () => {
   })
 })
 
-// Literal values below were computed outside this code (plain node script over docs.json, 2026-10-14).
-// They pin the data; they do not prove the data matches the notebook.
 describe('data contract', () => {
   const mean = (m: (typeof MODELS)[number]) => DOCS.reduce((sum, d) => sum + d.out[m].rl, 0) / DOCS.length
 
@@ -89,7 +87,6 @@ describe('data contract', () => {
   })
 })
 
-// The "Temuan" cards quote these counts; they must match what is actually in the outputs.
 describe('findings match the stored outputs', () => {
   const count = (pred: (d: (typeof DOCS)[number]) => boolean) => DOCS.filter(pred).length
 
@@ -105,8 +102,6 @@ describe('findings match the stored outputs', () => {
   })
 })
 
-// Snapshot locks: these literals were copied from the thesis notebook. They catch accidental edits
-// to results.ts, not a wrong copy from the notebook (that needs a manual check against the notebook).
 describe('results (snapshot of the notebook numbers)', () => {
   it('matches the thesis scores', () => {
     expect(scenario('murni').rougeL).toBe(0.3978)
@@ -128,7 +123,6 @@ describe('results (snapshot of the notebook numbers)', () => {
   })
 
   it('has 8 epochs per series; the last epoch of each scenario has the literal ROUGE-L', () => {
-    // array index 0 to 7 is epoch 1 to 8
     for (const m of MODELS) {
       expect(EPOCH_ROUGE[m]).toHaveLength(8)
       expect(EPOCH_LOSS[m]).toHaveLength(8)

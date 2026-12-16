@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
-// The downloaded files themselves: CSV carries a UTF-8 BOM for Excel, JSON carries none and must parse.
 test.use({ locale: 'id-ID' })
 
 test('unduhan CSV berawalan BOM UTF-8 dan memuat header kolom; JSON tanpa BOM dan valid', async ({ page }) => {

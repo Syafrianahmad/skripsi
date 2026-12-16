@@ -21,7 +21,6 @@ describe('splitSentences', () => {
   })
 })
 
-// The hero card shrinks story #68 from its 4 sentences to the 2-sentence lead-2 reference.
 describe('hero story #68', () => {
   const doc = DOCS.find((d) => d.id === 68)!
 

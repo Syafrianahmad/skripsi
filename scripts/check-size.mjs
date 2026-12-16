@@ -1,15 +1,7 @@
-// Size budget for the production build (run after `npm run build`).
-// JS: gzip of every assets/*.js, entry and lazy chunks alike, so a chunk that index.html does not load
-// on first paint still counts. Fonts: total size of every .woff2 in the build.
-// HTML: gzip of index.html, which carries the inlined CSS.
-// KB here means 1000 bytes.
-// Gzip output comes from Node's zlib binary, so exact byte counts can differ between Node versions.
-// The budget is measured on the Node in .nvmrc (22): run `fnm exec --using=22 npm run size`.
 import { gzipSync } from 'node:zlib'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-// DIST_DIR lets the check run on a scratch build (for example with and without BASE_PATH)
 const DIST = process.env.DIST_DIR ?? 'dist'
 const JS_BUDGET_BYTES = 110_000
 const FONT_BUDGET_BYTES = 120_000

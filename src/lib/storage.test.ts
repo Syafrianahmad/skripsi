@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readStored, writeStored } from './storage.ts'
 
-// The test environment has no localStorage, which is exactly the "storage unavailable" case.
 describe('storage without localStorage', () => {
   it('reads null instead of throwing', () => {
     expect(readStored('lang')).toBeNull()
@@ -12,7 +11,6 @@ describe('storage without localStorage', () => {
   })
 })
 
-// Private mode or blocked site data: the property exists but every call throws.
 describe('storage with a throwing localStorage', () => {
   const blocked = {
     getItem() {
@@ -36,7 +34,6 @@ describe('storage with a throwing localStorage', () => {
   })
 })
 
-// The storage layer does not validate: it returns what is stored and callers (resolveTheme) reject bad values.
 describe('storage with unexpected values', () => {
   afterEach(() => vi.unstubAllGlobals())
 

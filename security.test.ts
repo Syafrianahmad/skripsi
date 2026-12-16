@@ -1,4 +1,3 @@
-// Security guards: static scans of the source, docs, and index.html, run with `npm run test`.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -15,11 +14,9 @@ const sources = walk('src')
   .filter((f) => /\.(ts|tsx|css)$/.test(f) && !f.includes('.test.'))
   .map((f) => ({ file: f, text: read(f) }))
 const html = read('index.html')
-// every text file under src/ and docs/ (binary images are skipped)
 const textFiles = [...walk('src'), ...walk('docs')]
   .filter((f) => /\.(ts|tsx|css|md|html|json)$/.test(f))
   .map((f) => ({ file: f, text: read(f) }))
-// where a pasted token could end up: sources, docs, build scripts, workflows, and config
 const secretFiles = [
   ...textFiles,
   ...[...walk('scripts'), ...walk('.github'), 'vite.config.ts', 'csp.ts', 'index.html']
@@ -27,7 +24,6 @@ const secretFiles = [
 ]
 const publicFiles = [...textFiles, { file: 'index.html', text: html }, { file: 'README.md', text: read('README.md') }]
 
-// an Indonesian mobile number: 08 followed by 8 to 12 digits
 const PHONE = /\b08\d{8,12}\b/
 const SECRET =
   /gh[pos]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|npm_[A-Za-z0-9]{30,}|AIza[0-9A-Za-z_-]{30,}|xox[bp]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----/
@@ -47,7 +43,6 @@ describe('security guards', () => {
   })
 
   it('formats UI numbers through src/lib/format.ts, never toFixed (id shows a decimal comma)', () => {
-    // src/lib/chart.ts, export.ts, and format.ts are outside these roots: SVG coordinates and CSV/JSON keep the dot.
     for (const { file, text } of sources.filter((s) => /^src[\\/](components|pages)[\\/]/.test(s.file))) {
       expect(text, file).not.toMatch(/\.toFixed\(/)
     }
@@ -73,11 +68,9 @@ describe('security guards', () => {
   })
 
   it('publishes no mobile phone number (stories are quoted from a third-party dataset)', () => {
-    // built at run time, so this file holds no number-shaped literal
     expect(`telp ${'08' + '1'.repeat(10)}.`).toMatch(PHONE)
     expect(publicFiles.some((f) => f.file === join('src', 'data', 'docs.json'))).toBe(true)
     for (const { file, text } of publicFiles) {
-      // report the file only: the failure message must not repeat the number
       expect(PHONE.test(text), `phone number in ${file}`).toBe(false)
     }
   })

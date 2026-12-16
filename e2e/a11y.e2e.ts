@@ -2,7 +2,6 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Locator } from '@playwright/test'
 import { PAGES } from './support.ts'
 
-// WCAG 2.0/2.1/2.2 A and AA rules. Best-practice rules (such as "region") are outside these tags and are not run here.
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']
 
 test.describe('axe: 0 pelanggaran WCAG A/AA', () => {
@@ -16,7 +15,6 @@ test.describe('axe: 0 pelanggaran WCAG A/AA', () => {
           await expect(page.locator('h1')).toBeVisible()
 
           const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
-          // incomplete = axe could not decide (mostly contrast over images or gradients); reported, not a failure
           test.info().annotations.push({
             type: 'axe-incomplete',
             description: `${results.incomplete.length} aturan: ${results.incomplete.map((i) => `${i.id}(${i.nodes.length})`).join(', ') || '-'}`,
@@ -87,8 +85,6 @@ test.describe('landmark bernama unik', () => {
       els.map((el) => ({ name: el.getAttribute('aria-label') ?? '', caption: el.querySelector('caption')?.textContent?.trim() ?? null })),
     )
     const names = regions.map((r) => r.name)
-    // the scrollable tables and charts all live on the results page
-    // heatmap, n-gram table, scenario table
     expect(regions.filter((r) => r.caption !== null), 'wilayah gulir dengan tabel').toHaveLength(3)
     for (const r of regions) {
       if (r.caption !== null) expect(r.name, 'nama wilayah = caption').not.toBe(r.caption)
@@ -98,7 +94,6 @@ test.describe('landmark bernama unik', () => {
 })
 
 test.describe('forced colors', () => {
-  // the pick is a bar drawn with ::after (content '""'); outline is reserved for focus
   const state = (locator: Locator) =>
     locator.evaluate((el) => ({
       outline: getComputedStyle(el).outlineStyle,
@@ -132,7 +127,6 @@ test.describe('forced colors', () => {
   })
 })
 
-// DemoPage has a second role=status (the story notice) above the Summarizer, so these tests scope to #alat
 test.describe('pengumuman lewat wilayah status', () => {
   test.use({ locale: 'id-ID', permissions: ['clipboard-read', 'clipboard-write'] })
 
@@ -176,21 +170,18 @@ test.describe('pengumuman lewat wilayah status', () => {
 
     await page.getByRole('button', { name: 'EN, English' }).click()
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-    // the message is cleared on a language switch, or left as it was; it must never be re-announced in English
     const after = await status.textContent()
     expect(['', announced]).toContain(after)
     expect(after).not.toContain('copied')
   })
 
   test('salin dua kali dalam 6 detik: wilayah status menerima "Tautan disalin" lagi', async ({ page }) => {
-    // a stub, so the result does not depend on clipboard permissions
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => {} } })
     })
     await page.clock.install()
     await page.goto('#/')
     await expect(page.locator('h1')).toBeVisible()
-    // every text node the live region receives, recorded by a MutationObserver (a blank removes the node, a new text adds one)
     await page.evaluate(() => {
       const w = window as unknown as { __status: string[] }
       const el = document.querySelector('#alat [role="status"]')!
@@ -204,11 +195,9 @@ test.describe('pengumuman lewat wilayah status', () => {
     await expect(page.locator('#alat').getByRole('status')).toHaveText('Tautan disalin')
     await page.clock.runFor(2000)
     await page.getByRole('button', { name: 'Tautan disalin' }).click()
-    // 7 s after the first copy, 5 s after the second: the timer restarted, so the text is still up
     await page.clock.runFor(5000)
     await expect(page.locator('#alat').getByRole('status')).toHaveText('Tautan disalin')
 
-    // the region is blanked and set again on the second copy: two "Tautan disalin" text nodes, not one
     const said = await page.evaluate(() => (window as unknown as { __status: string[] }).__status)
     expect(said.filter((s) => s === 'Tautan disalin')).toHaveLength(2)
   })
@@ -229,9 +218,7 @@ test.describe('pengumuman lewat wilayah status', () => {
       await page.goto('#/')
       await page.getByRole('button', { name: 'Copy story link' }).click()
       await expect(page.locator('#alat').getByRole('status')).toHaveText('Could not copy the link.')
-      // the button keeps its own label: nothing says "copied"
       await expect(page.getByRole('button', { name: 'Copy story link' })).toBeVisible()
-      // sighted users see the failure too; hidden from assistive tech so it is not read twice
       const note = page.locator('#alat .actions .copy-note')
       await expect(note).toBeVisible()
       await expect(note).toHaveText('Could not copy the link.')

@@ -1,7 +1,3 @@
-/* Tokens: see docs/DESIGN-SYSTEM.md. */
-/* ponytail: light-dark() keeps one definition per token; needs 2024+ browsers (Baseline), add a media-query fallback if older ones matter */
-/* Self-hosted fonts, SIL OFL 1.1 (licenses in src/fonts/licenses). Latin subsets only;
-   Noto Sans Javanese is subset to the glyphs the page actually shows (hero aksara). */
 @font-face {
   font-family: 'Atkinson Hyperlegible';
   font-weight: 400;
@@ -60,23 +56,14 @@
   --hl-bg: light-dark(#ffe4e6, rgba(244, 63, 94, 0.28));
   --hl-line: light-dark(#e11d48, #fb7185);
   --good: light-dark(#166534, #4ade80);
-  /* focus ring and chart series meet 3:1 against light surfaces (amber #f59e0b is only 2.15:1 on white) */
   --focus: light-dark(#b45309, #f59e0b);
-  /* Murni (orange) and GTrans (violet) differ in hue and lightness: >= 3:1 against each other and against --surface in both themes.
-     Light: Murni 3.56:1 and GTrans 14.99:1 on #fff, Murni/GTrans 4.21:1. Dark: Murni 12.8:1 and GTrans 3.62:1 on #111a2e, Murni/GTrans 3.54:1.
-     Hybrid (--primary) is told apart by solid line and triangle marker, see models.ts. */
   --series-murni: light-dark(#ea580c, #fed7aa);
   --series-gtrans: light-dark(#3b0764, #8250f2);
-  /* heatmap cells mix this into --surface */
   --heat: light-dark(#1e3a5f, #2563eb);
-
-  /* fixed across themes */
   --hero: #13294b;
   --accent: #f59e0b;
   --accent-soft: #fbbf24;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-
-  /* how far the content cards pull up into the masthead; the masthead bottom padding adds 48px on top of it */
   --pull: clamp(48px, 8vw, 72px);
   --space-section: clamp(40px, 6vw, 72px);
   --z-skip: 100;
@@ -113,8 +100,6 @@ body {
 a {
   color: var(--primary);
 }
-
-/* no-JS text in index.html. Its paragraphs are only parsed as elements when scripting is off, so this never shows with JS on */
 noscript p {
   padding: 0 16px;
 }
@@ -123,15 +108,11 @@ noscript p {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
-
-/* Programmatic focus targets (skip link, section jumps, page heading after a route change): focus lands there but no ring around a whole region or heading */
 main:focus-visible,
 section[tabindex='-1']:focus-visible,
 h1[tabindex='-1']:focus-visible {
   outline: none;
 }
-
-/* scrollable regions are tab stops, so they get an explicit ring (5:1 on #fff, 8:1 on #111a2e) */
 .chart-scroll:focus-visible,
 .table-wrap:focus-visible {
   outline: 2px solid var(--focus);
@@ -142,8 +123,6 @@ h1[tabindex='-1']:focus-visible {
 .masthead :focus-visible {
   outline-color: var(--accent);
 }
-
-/* skip link: parked above the viewport, drops in on keyboard focus; fixed so it never shifts layout */
 .skip-link {
   position: fixed;
   top: 8px;
@@ -156,7 +135,7 @@ h1[tabindex='-1']:focus-visible {
   border: 0;
   border-radius: 8px;
   background: var(--accent-soft);
-  color: #0b1220; /* 11.2:1 on #fbbf24 */
+  color: #0b1220;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -166,7 +145,7 @@ h1[tabindex='-1']:focus-visible {
 .skip-link:focus,
 .skip-link:focus-visible {
   transform: none;
-  outline: 3px solid #fff; /* 14:1 on the masthead, and the amber fill separates it from the white ring */
+  outline: 3px solid #fff;
   outline-offset: 2px;
   box-shadow: 0 0 0 5px #0b1220, 0 8px 24px rgba(0, 0, 0, 0.45);
 }
@@ -176,8 +155,6 @@ h1[tabindex='-1']:focus-visible {
   margin-inline: auto;
   padding-inline: 24px;
 }
-
-/* Masthead: dark band with the kawung motif (decorative, fades out to the left) */
 .masthead {
   position: relative;
   background: var(--hero);
@@ -214,8 +191,6 @@ h1[tabindex='-1']:focus-visible {
   line-height: 1.05;
   letter-spacing: -0.03em;
 }
-
-/* Header: the rule spans the full width, the nav inside is capped by .container */
 .masthead header {
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
@@ -276,8 +251,6 @@ h1[tabindex='-1']:focus-visible {
   background: rgba(255, 255, 255, 0.12);
   font-weight: 700;
 }
-
-/* forced colors drop the background tint: the current page keeps an underline */
 @media (forced-colors: active) {
   .nav-link[aria-current='page'] {
     text-decoration: underline;
@@ -341,10 +314,6 @@ h1[tabindex='-1']:focus-visible {
 .icon-btn:active {
   transform: scale(0.96);
 }
-
-/* Phones: row 1 = brand + language + theme, row 2 = the three links across the full width.
-   .nav-links dissolves into the flex row; its ::after is a full-width line break between the two rows.
-   Last in the header rules so it wins over the base margins above. */
 @media (max-width: 767.98px) {
   .site-nav {
     min-height: 0;
@@ -393,9 +362,6 @@ h1[tabindex='-1']:focus-visible {
     order: 5;
   }
 }
-
-/* Under 480px the brand takes the space row 1 leaves (flex-basis 0, so it never decides the row break), and its name
-   ellipses with title (Header.tsx) as the last resort for a wider fallback font. From 480px the brand stays content-sized. */
 @media (max-width: 479.98px) {
   .brand {
     flex: 1 1 0;
@@ -409,15 +375,11 @@ h1[tabindex='-1']:focus-visible {
     white-space: nowrap;
   }
 }
-
-/* 360-379px: the DejaVu fallback brand (wider than the webfont) only fits row 1 at 16px */
 @media (max-width: 379.98px) {
   .brand {
     font-size: 16px;
   }
 }
-
-/* 320px: 288px after 16px side padding; the DejaVu fallback brand only fits row 1 at 14px */
 @media (max-width: 359.98px) {
   .site-nav {
     padding-inline: 16px;
@@ -434,8 +396,6 @@ h1[tabindex='-1']:focus-visible {
     height: 26px;
   }
 }
-
-/* Footer */
 .site-footer {
   margin-top: var(--space-section);
   border-top: 1px solid var(--border);
@@ -468,22 +428,16 @@ h1[tabindex='-1']:focus-visible {
   align-items: flex-start;
   gap: 8px;
 }
-
-/* standalone links (footer, dataset credit) get a 44px touch target */
 .footer-side a,
 .source-line a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
 }
-
-/* Motion (all of it is switched off by the reduced-motion rule at the bottom) */
 @keyframes up {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
-
-/* transform only: a dimmed start state fails contrast for text below the fold (PageSpeed) */
 @keyframes up-soft {
   from { transform: translateY(8px); }
   to { transform: none; }
@@ -521,8 +475,6 @@ h1[tabindex='-1']:focus-visible {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-
-/* Hero */
 .hero {
   display: flex;
   flex-wrap: wrap;
@@ -567,7 +519,6 @@ h1[tabindex='-1']:focus-visible {
   max-width: 600px;
   margin: 32px 0 0;
   display: grid;
-  /* four stats: 2x2 on phones, one row from 768 (never 3+1) */
   grid-template-columns: repeat(2, minmax(0, 1fr));
   border-top: 1px solid rgba(255, 255, 255, 0.18);
 }
@@ -657,8 +608,6 @@ h1[tabindex='-1']:focus-visible {
   line-height: 1.8;
   color: #f1f5f9;
 }
-
-/* background (not ::before) so a sentence that wraps gets one highlight per line */
 .keep {
   margin: 0 -3px;
   padding: 1px 3px;
@@ -692,8 +641,6 @@ h1[tabindex='-1']:focus-visible {
   font-size: 22px;
   color: var(--accent-soft);
 }
-
-/* Demo page body: content card overlaps the masthead */
 .demo-main {
   position: relative;
   margin-top: calc(var(--pull) * -1);
@@ -701,8 +648,6 @@ h1[tabindex='-1']:focus-visible {
   flex-direction: column;
   gap: var(--space-section);
 }
-
-/* Story notice: the empty live region stays in the DOM but out of flow, so it adds no flex gap */
 .story-notice {
   margin: 0;
   padding: 12px 16px;
@@ -730,8 +675,6 @@ h1[tabindex='-1']:focus-visible {
   font-size: 34px;
   letter-spacing: -0.02em;
 }
-
-/* Summarizer */
 .tool {
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -779,8 +722,6 @@ h1[tabindex='-1']:focus-visible {
   color: var(--muted);
   pointer-events: none;
 }
-
-/* border is --muted: 3:1 or better against the card in both themes (WCAG 1.4.11) */
 .search-box input {
   width: 100%;
   min-height: 48px;
@@ -831,8 +772,6 @@ h1[tabindex='-1']:focus-visible {
   overflow-wrap: anywhere;
   cursor: pointer;
 }
-
-/* the highlighted option: tint plus a bar, so it does not rest on the tint alone */
 .search-box li[aria-selected='true'] {
   background: var(--sel);
   box-shadow: inset 3px 0 0 var(--primary);
@@ -860,8 +799,6 @@ h1[tabindex='-1']:focus-visible {
   padding: 0;
   justify-content: center;
 }
-
-/* examples on the left, filter on the right; the filter drops below when there is no room */
 .picker-bottom {
   display: flex;
   flex-wrap: wrap;
@@ -925,8 +862,6 @@ h1[tabindex='-1']:focus-visible {
     background-color 150ms ease-out,
     border-color 150ms ease-out;
 }
-
-/* compact enough that five examples and the filter share one row at 1200px */
 .picker .chip {
   padding: 4px 6px 4px 12px;
   gap: 6px;
@@ -947,8 +882,6 @@ h1[tabindex='-1']:focus-visible {
     border-color: var(--primary);
   }
 }
-
-/* selected: 2px ring (border + inset line, so nothing shifts) in --primary: 9.9:1 on the light --sel, 7.9:1 on the dark one */
 .chip:has(input:checked) {
   border-color: var(--primary);
   background: var(--sel);
@@ -976,7 +909,6 @@ h1[tabindex='-1']:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  /* solid: dashed lines mean the Lead-2 baseline only. --muted keeps the edge at 3:1 or better (WCAG 1.4.11) */
   border: 1px solid var(--muted);
   border-radius: 999px;
   background: var(--surface);
@@ -991,8 +923,6 @@ h1[tabindex='-1']:focus-visible {
   opacity: 0.5;
   cursor: not-allowed;
 }
-
-/* border is --muted (>= 3:1 on both surfaces, WCAG 1.4.11); --border was 1.5:1 on white */
 .picker-select {
   flex: 1 1 200px;
   width: 100%;
@@ -1061,8 +991,6 @@ h1[tabindex='-1']:focus-visible {
   font-weight: 700;
   cursor: pointer;
 }
-
-/* pressed: filled + 2px inset ring in --primary (9.9:1 on the light --sel, 7.9:1 on the dark one), not just a tint */
 .segmented button[aria-pressed='true'] {
   background: var(--sel);
   color: var(--primary);
@@ -1086,8 +1014,6 @@ h1[tabindex='-1']:focus-visible {
   flex-direction: column;
   gap: 18px;
 }
-
-/* .tool no longer clips (overflow hidden removed): this column's tinted fill follows the card's rounded bottom corners itself */
 .tool-col-out {
   gap: 12px;
   border-left: 1px solid var(--border-soft);
@@ -1245,8 +1171,6 @@ mark.diff {
   flex-direction: column;
   gap: 12px;
 }
-
-/* tabs exist for phones only; from 768 the three cards are side by side with no tabs */
 .model-tabs {
   display: none;
 }
@@ -1305,16 +1229,12 @@ mark.diff {
   padding: 0 4px;
   color: var(--ink);
 }
-
-/* forced colors drop the highlight fill and its inset line: the mark takes the system mark colours */
 @media (forced-colors: active) {
   mark.diff {
     background: Mark;
     color: MarkText;
   }
 }
-
-/* Findings */
 .findings,
 .behind {
   display: flex;
@@ -1388,8 +1308,6 @@ mark.diff {
   margin-top: 4px;
   font-size: 13px;
 }
-
-/* a soft tint per model; the column header and the card label name the model, so colour only helps scanning */
 .matrix td {
   text-align: center;
   font-family: var(--font-mono);
@@ -1440,8 +1358,6 @@ mark.diff {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
-
-/* phones: each row becomes a card with three labelled cells (flex, so no grid orphan) */
 @media (max-width: 767.98px) {
   .matrix,
   .matrix tbody {
@@ -1449,8 +1365,6 @@ mark.diff {
     border: 0;
     background: none;
   }
-
-  /* kept for screen readers, taken out of sight */
   .matrix thead {
     position: absolute;
     width: 1px;
@@ -1530,8 +1444,6 @@ mark.diff {
   margin: 0;
   color: var(--ink-2);
 }
-
-/* Behind the scenes */
 .behind-list {
   border-top: 2px solid var(--ink);
 }
@@ -1629,8 +1541,6 @@ mark.diff {
   font-weight: 700;
   text-decoration: none;
 }
-
-/* Results page */
 @keyframes draw {
   from { stroke-dashoffset: 900; }
   to { stroke-dashoffset: 0; }
@@ -1658,8 +1568,6 @@ mark.diff {
   flex-direction: column;
   gap: 32px;
 }
-
-/* four cards: 1 column on phones, 2x2 on tablets, one row of 4 from 1280 (never 3+1) */
 .score-cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1837,8 +1745,6 @@ mark.diff {
   margin: 0;
   font-size: 13px;
 }
-
-/* --tab-count comes from TabList */
 .tabs {
   position: relative;
   align-self: flex-start;
@@ -1876,9 +1782,6 @@ mark.diff {
   font-weight: 700;
   cursor: pointer;
 }
-
-/* selected tab: 3px bar under the label in --primary (11.5:1 on the white thumb, 9.6:1 on the dark one),
-   so the state does not depend on the thumb's 1.2:1 tint against the track */
 .tab::after {
   content: '';
   position: absolute;
@@ -1891,17 +1794,12 @@ mark.diff {
 .tab[aria-selected='true']::after {
   background: var(--primary);
 }
-
-/* at 320px each of the three tabs is 73px wide, too narrow for "Pengaturan" at 14px */
 @media (max-width: 379.98px) {
   .tab {
     font-size: 13px;
     letter-spacing: -0.01em;
   }
 }
-
-/* forced colors strip fills and box-shadows. The pick is a bar under the label (like .tab), not an outline,
-   so the outline stays free for focus: a picked control that has focus shows the bar and the ring. */
 @media (forced-colors: active) {
   .tab[aria-selected='true']::after {
     background: Highlight;
@@ -1921,8 +1819,6 @@ mark.diff {
     border-radius: 2px;
     background: Highlight;
   }
-
-  /* after the pick rules above, so the focus outline is not overridden */
   .chip:has(input:focus-visible),
   .segmented button:focus-visible,
   .lang-btn:focus-visible {
@@ -1995,8 +1891,6 @@ mark.diff {
   outline-offset: 4px;
   border-radius: 4px;
 }
-
-/* four groups: one column on phones, 2x2 from 768 */
 .config-groups {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2037,11 +1931,8 @@ mark.diff {
 .config-row dd {
   min-width: 0;
   margin: 0;
-  /* measured at 320px: "beam 4, no_repeat_ngram 3" overflowed its dd by 2px (scrollWidth 112 > 110) */
   overflow-wrap: anywhere;
 }
-
-/* narrowest phones: the value goes under its label, so "no_repeat_ngram" is not split mid-word */
 @media (max-width: 379.98px) {
   .config-row {
     grid-template-columns: minmax(0, 1fr);
@@ -2089,8 +1980,6 @@ mark.diff {
 .abstractive .table-wrap {
   flex: 2 1 520px;
 }
-
-/* scroll containers are also containing blocks: absolutely positioned children (.sr-only) stay clipped inside them */
 .table-wrap {
   position: relative;
   min-width: 0;
@@ -2172,8 +2061,6 @@ mark.diff {
   background: var(--surface-2);
   color: var(--ink-2);
 }
-
-/* the Table tab of a chart: few columns, so it fits a phone without scrolling */
 .data-table.compact {
   min-width: 0;
 }
@@ -2203,13 +2090,9 @@ mark.diff {
     padding-right: 8px;
   }
 }
-
-/* a header never breaks at its hyphen (ROUGE-L) */
 .data-table.compact thead th {
   white-space: nowrap;
 }
-
-/* Heatmaps: the number is always printed, colour only repeats it */
 .heat {
   background: color-mix(in srgb, var(--heat) var(--p), var(--surface));
   color: light-dark(var(--ink), #f8fafc);
@@ -2223,8 +2106,6 @@ mark.diff {
   background: var(--sel);
   color: var(--muted);
 }
-
-/* min-width keeps ten columns legible: the wrapper scrolls instead of shrinking the text */
 .heat-table {
   width: 100%;
   min-width: 560px;
@@ -2270,8 +2151,6 @@ mark.diff {
   gap: 12px;
   list-style: none;
 }
-
-/* three cards: one column or three, never two */
 @media (min-width: 480px) {
   .heat-summary {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2332,8 +2211,6 @@ mark.diff {
   font-size: 13px;
   color: var(--muted);
 }
-
-/* forced colors drop the fills: borders keep the grid readable */
 @media (forced-colors: active) {
   .heat-table td,
   .data-table td.heat {
@@ -2344,9 +2221,6 @@ mark.diff {
     border-color: GrayText;
   }
 }
-
-/* Narrow screens: a chart never renders narrower than its viewBox (scale >= 1, so the 12px SVG text stays >= 12px)
-   and scrolls inside its card. Curve and distribution are 680 wide, training is 640. */
 .chart-scroll {
   position: relative;
   overflow-x: auto;
@@ -2371,8 +2245,6 @@ mark.diff {
     padding: 16px 20px;
   }
 }
-
-/* Text wrapping and figures */
 .masthead h1,
 .section-title,
 .chart-card h2,
@@ -2398,15 +2270,11 @@ mark.diff {
 .hero-shrink {
   font-variant-numeric: tabular-nums;
 }
-
-/* Button feedback: a tint on hover (pointer devices only), a small press on activation */
 @media (hover: hover) {
   .btn-dashed:not(:disabled):hover,
   .btn-outline:hover {
     background: var(--sel);
   }
-
-  /* these two sit on the dark masthead and hero card in both themes */
   .btn-ghost:hover,
   .btn-hero:hover,
   .icon-btn:hover {
@@ -2424,8 +2292,6 @@ mark.diff {
 .tab:active {
   transform: scale(0.97);
 }
-
-/* Last in the file, so no later rule can bring motion back */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -2433,8 +2299,6 @@ mark.diff {
     animation: none !important;
     transition: none !important;
   }
-
-  /* with the animation off there is nothing to replay */
   .hero-card .btn-ghost {
     display: none;
   }

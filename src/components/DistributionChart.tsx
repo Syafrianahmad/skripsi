@@ -5,7 +5,7 @@ import { formatDec } from '../lib/format.ts'
 import { HeatCell } from './HeatCell.tsx'
 import { MODEL_LABEL } from './models.ts'
 
-const LOW_BINS = 5 // 0.0 to 0.5
+const LOW_BINS = 5
 const BINS = Array.from({ length: BIN_COUNT }, (_, b) => b)
 
 const series = MODEL_IDS.map((m) => ({ id: m, bins: binScores(DOCS.map((d) => d.out[m].rl)) }))

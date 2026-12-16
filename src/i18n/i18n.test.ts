@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { en } from './en.ts'
 import { id } from './id.ts'
 
-// Path, kind, and arity/length for every node, so id and en can be compared without listing keys by hand.
 function shape(value: unknown, path = ''): [string, string][] {
   if (typeof value === 'function') return [[path, `fn/${value.length}`]]
   if (Array.isArray(value)) {
@@ -14,10 +13,6 @@ function shape(value: unknown, path = ''): [string, string][] {
   return [[path, typeof value]]
 }
 
-// Every string a dictionary can show. Functions are called with each sample for every argument:
-// 1 (plain) and 1633 (large integer). No fraction sample: integer fields (docId, counts) are typed
-// number and printed raw, so 0.5 there is out of contract and fails for the wrong reason. Decimals
-// reach the UI as strings already formatted by formatDec.
 const SAMPLE_ARGS = [1, 1633]
 
 function texts(value: unknown): string[] {
@@ -32,16 +27,10 @@ function texts(value: unknown): string[] {
   return []
 }
 
-// Indonesian prose writes decimals with a comma and thousands with a dot, so no dot between digits
-// is allowed at all. No exemptions: "1.234" is a three-digit decimal here, not a thousands group.
 const DECIMAL_DOT = /\d\.\d/
 
-// English prose writes decimals with a dot, so a comma between digits is only allowed as a thousands
-// separator: a comma followed by exactly three digits that end there. "1,633" passes, "1,6" and "0,7976"
-// fail. The lookahead inside is what keeps "1,633" from matching as a decimal.
 const DECIMAL_COMMA = /\d,(?!\d{3}(?!\d))\d/
 
-// Prose must have a space after every comma. "uji,ukur" is the typo this guards against.
 const MISSING_SPACE_AFTER_COMMA = /[A-Za-z],[A-Za-z]/
 
 describe('i18n dictionaries', () => {

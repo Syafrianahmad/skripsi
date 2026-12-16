@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test'
 
-// The production build ships a Content-Security-Policy <meta>. A blocked inline script or style shows up as a
-// console error that names the policy, so a page that loads with no such message is one the policy does not break.
 test.describe('Content-Security-Policy', () => {
   for (const { name, hash } of [
     { name: 'demo', hash: '#/' },

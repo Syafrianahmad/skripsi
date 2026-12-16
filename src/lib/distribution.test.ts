@@ -56,8 +56,6 @@ describe('isHeatDark', () => {
 })
 
 describe('heatmap contrast on the real data', () => {
-  // On the light theme a 64..68 percent cell is below 4.5:1 with both ink and white text (about 4.0 to 4.4).
-  // No score lands there today; this fails if the data or the scale ever puts one there.
   it('puts no cell in the 64..68 percent band', () => {
     const bins = MODEL_IDS.map((m) => binScores(DOCS.map((d) => d.out[m].rl)))
     const max = Math.max(...bins.flat())

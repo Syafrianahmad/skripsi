@@ -3,7 +3,6 @@ import { FINDINGS } from '../data/results.ts'
 import type { Doc } from '../data/types.ts'
 import { matchesFilter, searchStories, storyIds } from './findings.ts'
 
-/** A synthetic story whose Hybrid output is `hybridText`; the other models are irrelevant here. */
 const story = (hybridText: string): Doc => {
   const filler = { t: 'x', d: 0 as const }
   return {
@@ -90,7 +89,6 @@ describe('searchStories', () => {
     const low = storyIds('low:hybrid')
     expect(ids('', 'low:hybrid')).toEqual(low)
     expect(ids(String(low[0]), 'low:hybrid')).toContain(low[0])
-    // 68 scores 1.0, so it is outside this filter
     expect(ids('68', 'low:hybrid')).toEqual([])
   })
 })

@@ -8,7 +8,6 @@ export function CaseSteps() {
     <section id="di-balik-layar" className="behind">
       <h2 className="section-title sr">{t.behind.title}</h2>
       <div className="behind-list">
-        {/* one `name` makes the browser keep a single item open; index keys keep it open across a language switch */}
         {t.behind.steps.map((step, i) => (
           <details key={i} name="behind" className="behind-item sr" open={i === 0}>
             <summary className="behind-head">

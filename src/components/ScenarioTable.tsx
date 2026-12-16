@@ -7,7 +7,6 @@ import { MODEL_COLOR, MODEL_LABEL } from './models.ts'
 
 type Score = 'rouge1' | 'rouge2' | 'rougeL'
 
-// each column is coloured against its own lowest and highest model score
 function share(key: Score, value: number): number {
   const column = SCENARIOS.map((sc) => sc[key])
   return scenarioHeatPercent(value, Math.min(...column), Math.max(...column))

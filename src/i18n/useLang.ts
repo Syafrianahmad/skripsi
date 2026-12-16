@@ -4,7 +4,6 @@ import type { Dict } from './id.ts'
 
 type LangState ={ lang: Lang; t: Dict; setLang: (lang: Lang) => void }
 
-// Lives in a .ts file (not next to LangProvider.tsx) so react-refresh keeps working.
 export const LangContext = createContext<LangState | null>(null)
 
 export function useLang(): LangState {

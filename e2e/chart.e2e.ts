@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test'
 
-// Plot area of the curve chart in viewBox units (see PLOT_* in src/lib/chart.ts)
 const PLOT = { left: 60, right: 600, top: 20, bottom: 280 }
 
 test.describe('grafik Loss (skala log)', () => {
@@ -20,7 +19,6 @@ test.describe('grafik Loss (skala log)', () => {
     for (const [x, y] of points) {
       expect(x).toBeGreaterThanOrEqual(PLOT.left)
       expect(x).toBeLessThanOrEqual(PLOT.right)
-      // strictly inside: no value is clamped to an edge of the axis
       expect(y).toBeGreaterThan(PLOT.top)
       expect(y).toBeLessThan(PLOT.bottom)
     }

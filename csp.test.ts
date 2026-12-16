@@ -18,7 +18,6 @@ describe('withCsp', () => {
   })
 
   it('allows an inline script by its sha256 hash, never by unsafe-inline', () => {
-    // sha256 of the empty string
     const policy = policyOf(withCsp(page('<script></script>')))
     expect(policy).toContain("script-src 'self' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='")
     expect(policy).not.toContain('unsafe-inline')
@@ -36,7 +35,6 @@ describe('withCsp', () => {
   })
 
   it('treats data-src= as an ordinary attribute: that script is inline and gets hashed', () => {
-    // sha256 of "inline"
     const policy = policyOf(withCsp(page('<script data-src="x">inline</script>')))
     expect(policy).toContain("script-src 'self' 'sha256-mVzyCpxF2q8KLMMehcKQAyztl6rbrGydYlWV9c4O1Cc='")
   })

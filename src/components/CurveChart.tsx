@@ -11,7 +11,6 @@ import { TabList } from './TabList.tsx'
 const EPOCHS = [1, 2, 3, 4, 5, 6, 7, 8]
 
 const VIEWS = ['chart', 'table'] as const
-// room for one 13px label under another
 const LABEL_GAP = 18
 
 export function CurveChart() {
